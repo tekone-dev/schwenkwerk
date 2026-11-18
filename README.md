@@ -189,6 +189,7 @@ Simulation (nur für Entwicklung, nicht in der Oberfläche): `defaults write loc
 
 ## Lizenz und Hinweise
 
-- schwenkwerk ist ein privates Projekt und steht in keiner Verbindung zu edelkrone oder DJI. „edelkrone“, „SliderPLUS“, „DJI“ und „RS“ sind Marken ihrer jeweiligen Inhaber.
+- schwenkwerk steht unter der [MIT-Lizenz](LICENSE).
+- schwenkwerk ist ein unabhängiges Projekt und steht in keiner Verbindung zu edelkrone oder DJI. „edelkrone“, „SliderPLUS“, „DJI“ und „RS“ sind Marken ihrer jeweiligen Inhaber.
 - Das edelkrone SDK steht unter MIT-Lizenz; Python (python-build-standalone) unter der PSF-Lizenz und den Lizenzen der enthaltenen Bibliotheken.
 - Benutzung auf eigene Gefahr: Motorisierte Anlagen bewegen sich – Weg frei halten, Netzschalter in Reichweite.
