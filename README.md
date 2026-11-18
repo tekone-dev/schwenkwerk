@@ -1,42 +1,41 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="schwenkwerk"></p>
 
+<p align="center"><b>English</b> | <a href="README.de.md">Deutsch</a></p>
+
 # schwenkwerk
 
-**Mac-App für Kamerafahrten mit edelkrone Gimbal Module (DJI RS) und SliderPLUS v6** – Keyframes setzen, abspielen, im Loop fahren, Position halten und alles per Bitfocus Companion fernsteuern.
+**Mac app for camera moves with the edelkrone Gimbal Module (DJI RS) and SliderPLUS v6** – set keyframes, play them back, loop, hold a position and control everything remotely from Bitfocus Companion.
 
-Version 2026.11.1 · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
+Version 2026.11.2 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
 
-![Hauptfenster](docs/screenshots/hauptfenster.jpg)
+<img src="docs/screenshots/en/main-window.jpg" alt="Main window" width="760"> <img src="docs/screenshots/en/settings.jpg" alt="Settings" width="300">
 
-| Einstellungen – Übersicht | Einstellungen – Start und Fenster |
-|---|---|
-| ![Einstellungen Übersicht](docs/screenshots/einstellungen-uebersicht.jpg) | ![Einstellungen Start](docs/screenshots/einstellungen-start.jpg) |
+## Features
 
-## Funktionen
-
-- Gimbal (Pan/Tilt) und Slider gemeinsam per Joystick, Tastatur oder Maus steuern
-- Mehrere **Kamerafahrten** mit bis zu 9 Keyframes, sortierbar, einzeln löschbar
-- **Play**, **Loop** hin und zurück oder im Kreis, flüssig oder schrittweise, Tempo und Rampe einstellbar
-- **Referenz über die Slider-Mitte** (Schienen bündig) und die Gimbal-Mitte: Keyframes stimmen auch nach dem Ausschalten wieder
-- **Halte-Modus**: verhindert, dass das Gimbal Module den Gimbal nach 3 Minuten Stillstand selbst sperrt
-- **Parken beim Beenden**, Start ohne Rückfrage (für Autostart), Menüleisten-Symbol
-- **HTTP-Fernsteuerung** (Port 8090) mit fertiger Seite für Bitfocus Companion
+- Control the gimbal (pan/tilt) and the slider together with the on-screen joystick, keyboard or mouse
+- Several **camera moves** with up to 9 keyframes each, reorderable, individually deletable
+- **Play**, **loop** back and forth or in a circle, smooth or step by step, adjustable speed and ease in/out
+- **Reference via the slider center** (rails flush) and the gimbal center: keyframes are exact again after switching off
+- **Hold mode**: keeps the Gimbal Module from locking the gimbal by itself after 3 minutes at rest
+- **Park on quit**, launch without prompts (for autostart), menu bar icon
+- English or German interface, switchable in the settings
+- **HTTP remote control** (port 8090) with a ready-made page for Bitfocus Companion
 
 ## Installation
 
-### Variante A: Fertige App (empfohlen)
+### Option A: Ready-made app (recommended)
 
-1. Unter [**Releases**](https://github.com/tekone-dev/schwenkwerk/releases) die neueste `schwenkwerk-<Version>.zip` herunterladen und doppelklicken.
-2. `schwenkwerk.app` in den Ordner **Programme** ziehen.
-3. Die App doppelklicken. macOS meldet, dass sie nicht geöffnet werden kann, weil sie nicht von Apple beglaubigt ist (die App ist nicht über ein kostenpflichtiges Apple-Entwicklerkonto signiert). Auf **Fertig** klicken.
-4. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und bei „schwenkwerk wurde blockiert …“ auf **Dennoch öffnen** klicken, mit Passwort oder Touch ID bestätigen.
-5. Beim ersten Verbinden fragt macOS nach **Bluetooth**: erlauben.
+1. Download the latest `schwenkwerk-<version>.zip` from [**Releases**](https://github.com/tekone-dev/schwenkwerk/releases) and double-click it.
+2. Drag `schwenkwerk.app` into your **Applications** folder.
+3. Double-click the app. macOS reports that it cannot be opened because it is not notarized by Apple (the app is not signed with a paid Apple developer account). Click **Done**.
+4. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to “schwenkwerk was blocked …”, then confirm with your password or Touch ID.
+5. When connecting for the first time, macOS asks for **Bluetooth** access: allow it.
 
-Schritte 3 und 4 sind nur einmal nötig. Auf dem Ziel-Mac muss nichts weiter installiert werden – Python und das edelkrone SDK sind in der App enthalten.
+Steps 3 and 4 are needed only once. Nothing else has to be installed – Python and the edelkrone SDK are bundled with the app.
 
-### Variante B: Selbst bauen
+### Option B: Build it yourself
 
-Voraussetzungen: Mac mit Apple-Chip, macOS 14+, Apple Command Line Tools:
+Requirements: Mac with Apple silicon, macOS 14+, Apple Command Line Tools:
 
 ```bash
 xcode-select --install
@@ -54,142 +53,143 @@ cd schwenkwerk && ./build_app.sh
 open schwenkwerk.app
 ```
 
-`build_app.sh` lädt beim ersten Mal ein eigenständiges Python 3.13 (python-build-standalone, per SHA-256 geprüft, ca. 25 MB) und installiert das edelkrone SDK 0.1.4 von PyPI. Selbst gebaute Apps blockiert macOS nicht.
+On the first run `build_app.sh` downloads a standalone Python 3.13 (python-build-standalone, verified by SHA-256, about 25 MB) and installs edelkrone SDK 0.1.4 from PyPI. macOS does not block apps you build yourself.
 
-**Bluetooth-Erlaubnis über Neubauten behalten (optional):** Ohne eigenes Zertifikat signiert `build_app.sh` „ad hoc“, und macOS fragt nach jedem Neubau erneut nach Bluetooth. Abhilfe: in der **Schlüsselbundverwaltung → Zertifikatsassistent → Zertifikat erstellen** ein Zertifikat mit dem Namen `GimbalControl Local Signing`, Identitätstyp „Selbst signiertes Stammzertifikat“, Zertifikattyp „Codesignatur“ anlegen. `build_app.sh` findet und nutzt es automatisch.
+**Keep the Bluetooth permission across rebuilds (optional):** without your own certificate, `build_app.sh` signs “ad hoc” and macOS asks for Bluetooth again after every rebuild. To avoid this, open **Keychain Access → Certificate Assistant → Create a Certificate**, name it `GimbalControl Local Signing`, identity type “Self-Signed Root”, certificate type “Code Signing”. `build_app.sh` finds and uses it automatically.
 
-### Erster Start
+### First launch
 
-1. Firmware von Gimbal Module und SliderPLUS vorher mit der **edelkrone App** aktualisieren, die edelkrone App danach schließen (es darf nur eine App gleichzeitig verbunden sein).
-2. In schwenkwerk **„Verbinden …“ → Geräte suchen**, das Gimbal Module **„Als Head“** und den SliderPLUS **„Als Slider“** wählen. Ab dann verbindet die App bei jedem Start automatisch.
-3. Den Slider so fahren, dass **beide Schienen bündig** übereinander stehen, und **„Mitte hier setzen“** klicken. Das ist der feste Bezugspunkt für alle Keyframes.
-4. Optional: unter **Einstellungen** (⌘,) Start-Verhalten, Menüleiste und Piepen einstellen; für Companion siehe [Fernsteuerung](#fernsteuerung-bitfocus-companion--http).
+1. Update the firmware of the Gimbal Module and SliderPLUS with the **edelkrone app** first, then close the edelkrone app (only one app can be connected at a time).
+2. In schwenkwerk click **“Connect …” → Search devices**, choose the Gimbal Module **“As head”** and the SliderPLUS **“As slider”**. From then on the app connects automatically on every launch.
+3. Move the slider until **both rails are flush** and click **“Set center here”**. This is the fixed reference point for all keyframes.
+4. Optional: in **Settings** (⌘,) choose the language, launch behavior, menu bar and beep; for Companion see [Remote control](#remote-control-bitfocus-companion--http).
 
-## Aufbau
+## Structure
 
-- `App/`: SwiftUI-Oberfläche (Swift Package)
-- `backend/rig_backend.py`: Python-Backend, spricht über das edelkrone SDK (≥ 0.1.4) per Bluetooth mit der Anlage
-- `build_app.sh`: baut `schwenkwerk.app` inklusive eingebautem Python 3.13 und edelkrone SDK 0.1.4
-- `companion/`: fertige Seite und Status-Trigger für Bitfocus Companion, plus Generator
-- `scripts/make_icon.swift`: erzeugt das App-Symbol
+- `App/`: SwiftUI interface (Swift package); `Translations.swift` holds the English texts
+- `backend/rig_backend.py`: Python backend that talks to the rig over Bluetooth via the edelkrone SDK (≥ 0.1.4)
+- `build_app.sh`: builds `schwenkwerk.app` including the bundled Python 3.13 and edelkrone SDK 0.1.4
+- `companion/`: ready-made page and status trigger for Bitfocus Companion, plus generator
+- `scripts/make_icon.swift`: generates the app icon
 
-Gimbal Module und Slider bilden **ein** Layout (`pan_tilt_and_slide`). Die App verbindet sich mit dem Gimbal Module, der Slider wird darüber gesteuert. So laufen alle Achsen synchron.
+The Gimbal Module and the slider form **one** layout (`pan_tilt_and_slide`). The app connects to the Gimbal Module and controls the slider through it, so all axes run in sync.
 
-## Bedienung
+## Usage
 
-1. Beim allerersten Start: „Geräte suchen“, Gimbal Module „Als Head“ und SliderPLUS „Als Slider“ wählen. Danach verbindet die App bei jedem Start automatisch und fügt den Slider nur bei Bedarf bei.
-2. **Kamerafahrten** (oben über den Keyframes, oder Menü „Kamerafahrten“ mit ⌘1–⌘9): Neu, Umbenennen, Löschen. Die App merkt sich alle Fahrten. Auf dem Gerät liegt immer nur eine; beim Auswählen lädt die App sie (fährt alle Keyframes einmal an, speichert sie) und endet an Keyframe 1. Liegt sie schon auf dem Gerät, wird nur Keyframe 1 angefahren.
-3. Mit Pfeiltasten/Buttons (Pan, Tilt) und A/D (Slider) zur Startposition fahren → **Aktuelle Position als Keyframe** (⌘K). Weitere Positionen anfahren und speichern (max. 9). Keyframe 1 = Anfang, letzter = Ende.
-   Keyframes lassen sich mit **↑/↓** umsortieren und mit dem **Papierkorb** einzeln löschen. Danach muss die Fahrt neu aufs Gerät geladen werden (die App bietet „Laden“ an bzw. lädt beim nächsten Play) – das Gimbal Module löscht beim Löschen eines Slots alle dahinter mit. Nur das Löschen des letzten Keyframes geht ohne Neuladen.
-4. **Play** (⌘↩): fährt alle Keyframes vom Anfang zum Ende ab; steht die Anlage am Ende, zurück zum Anfang. Ist die Fahrt nicht auf dem Gerät, wird sie zuerst geladen.
-5. **Loop**: endlos bis STOP. Auswahl „Loop“: **Hin und zurück** (1→2→3→2→1 …, läuft auf dem Gerät, immer flüssig) oder **Im Kreis** (1→2→3, dann direkt zurück zu 1 …; von der App gesteuert, kurzer Halt an den Wendepunkten).
-6. **STOP** (Leertaste/Esc) stoppt sofort alles.
-7. **Tempo** (langsam … schnell, Anteil der Höchstgeschwindigkeit) und **Anfahren & Abbremsen** (ruckartig … sanft, Anteil der Fahrt zum Beschleunigen/Abbremsen). Beide Werte gehen stufenlos an das Gerät, feiner als die 1–10 am Display.
+1. Very first launch: “Search devices”, choose the Gimbal Module “As head” and the SliderPLUS “As slider”. After that the app connects automatically on every launch and only adds the slider when needed.
+2. **Camera moves** (above the keyframes, or menu “Camera Moves” with ⌘1–⌘9): New, Rename, Delete. The app remembers all moves. Only one is stored on the device at a time; selecting a move loads it (drives to every keyframe once and saves it) and ends at keyframe 1. If it is already on the device, only keyframe 1 is approached.
+3. Use the arrow keys/buttons (pan, tilt) and A/D (slider) to reach the start position → **Current position as keyframe** (⌘K). Move to further positions and save them (max. 9). Keyframe 1 = start, last = end.
+   Reorder keyframes with **↑/↓** and delete single ones with the **trash** icon. Afterwards the move has to be loaded onto the device again (the app offers “Load” or loads on the next Play) – the Gimbal Module deletes all slots behind a deleted slot. Only deleting the last keyframe works without reloading.
+4. **Play** (⌘↩): runs through all keyframes from start to end; if the rig is at the end, back to the start. If the move is not on the device, it is loaded first.
+5. **Loop**: endless until STOP. “Loop” option: **Back and forth** (1→2→3→2→1 …, runs on the device, always smooth) or **Circle** (1→2→3, then straight back to 1 …; controlled by the app, short stop at the turning points).
+6. **STOP** (Space/Esc) stops everything immediately.
+7. **Speed** (slow … fast, share of the maximum speed) and **Ease in & out** (abrupt … smooth, share of the move used to accelerate/decelerate). Both values are sent steplessly to the device, finer than the 1–10 on its display.
 
-## Einstellungen und Menüleiste
+## Settings and menu bar
 
-**Einstellungen** (⌘, oder Menüleisten-Symbol → „Einstellungen …“):
-- Piepen bei Keyframes an/aus
-- Geräte neu verbinden (Gimbal Module als Head, SliderPLUS als Slider)
-- Bei der Anmeldung starten (macOS-Anmeldeobjekt)
-- Beim Start: mit Fenster, minimiert oder nur in der Menüleiste
-- Beim Schließen in die Menüleiste (die App läuft weiter, Fernsteuerung bleibt erreichbar)
+**Settings** (⌘, or menu bar icon → “Settings …”):
+- Language: Deutsch or English (changes immediately)
+- Beep on keyframes on/off
+- Reconnect devices (Gimbal Module as head, SliderPLUS as slider)
+- Launch at login (macOS login item)
+- On launch: with window, minimized or menu bar only
+- Close to the menu bar (the app keeps running, remote control stays available)
 
-**Menüleisten-Symbol** (kleiner Slider): schwenkwerk öffnen, Kamerafahrt direkt wählen (fährt Keyframe 1 an), Status, Einstellungen, Beenden (mit der Frage, ob geparkt werden soll).
+**Menu bar icon** (small slider): open schwenkwerk, pick a camera move directly (drives to keyframe 1), status, settings, quit (asking whether to park first).
 
-Das Fenster hat eine feste Größe; nur das ausgeklappte Protokoll macht es nach unten größer. „Alles kopieren“ im Protokoll legt das ganze Protokoll (mit Debug-Meldungen) in die Zwischenablage. Zusätzlich schreibt die App es nach `~/Library/Logs/schwenkwerk/schwenkwerk.log`.
+The window has a fixed size; only the expanded log makes it taller. “Copy all” in the log copies the whole log (including debug messages) to the clipboard. The app also writes it to `~/Library/Logs/schwenkwerk/schwenkwerk.log`.
 
-Für Tests gibt es versteckte Debug-Befehle über die HTTP-Schnittstelle (`defaults write local.gimbalcontrol debugApi -bool true`): `GET /debug/ui`, `GET|POST /debug/tray[/<Nr>]`, `POST /debug/window/<show|hide|close|minimize|settings|reconnect|dismiss-sheet>`, `GET|POST /debug/settings?startMode=…&closeToTray=…&buzzer=…&launchAtLogin=…`, `POST /debug/quit-answer/<park|quit|cancel>`, `POST /debug/reference?pan=…&slide=…`. Danach wieder ausschalten (`-bool false`).
+For testing there are hidden debug commands on the HTTP interface (`defaults write local.gimbalcontrol debugApi -bool true`): `GET /debug/ui`, `GET|POST /debug/tray[/<no>]`, `POST /debug/window/<show|hide|close|minimize|settings|reconnect|dismiss-sheet>`, `GET|POST /debug/settings?language=de|en&startMode=…&closeToTray=…&buzzer=…&launchAtLogin=…`, `POST /debug/quit-answer/<park|quit|cancel>`, `POST /debug/reference?pan=…&slide=…`. Turn them off again afterwards (`-bool false`).
 
-## Referenz: Gimbal-Mitte und Slider-Mitte
+## Reference: gimbal center and slider center
 
-Im Verbund meldet das Gimbal Module die Slider-Position ab einem eigenen Nullpunkt, der beim Bilden des Verbunds neu entsteht; die Pan-Zählung beginnt nach dem Einschalten des Gimbals neu. Absolute Werte gibt das SDK nicht heraus. Feste Bezugspunkte sind deshalb:
+In a layout, the Gimbal Module reports the slider position from its own zero point, which is created anew whenever the layout forms; the pan count restarts when the gimbal is switched on. The SDK does not provide absolute values. The fixed reference points are therefore:
 
-- **Gimbal-Mitte**: über die Zentrier-Funktion des Gimbals („Gimbal geradeaus“ im Abschnitt Gimbal).
-- **Slider-Mitte**: der SliderPLUS ist ein Teleskop-Slider; in der Mitte liegen beide Schienen bündig übereinander. Das Schienen-Symbol unter „Slider“ zeigt das an (grün = Mitte). Ein Klick darauf fährt in die Mitte, **„Mitte hier setzen“** übernimmt die aktuelle Position als Mitte. **„Mitte neu messen …“** (Abschnitt Gimbal) misst beides neu – nur nötig, wenn ohne Parken ausgeschaltet oder der Schlitten von Hand verschoben wurde.
+- **Gimbal center**: via the gimbal's recenter function (“Gimbal straight” in the Gimbal section).
+- **Slider center**: the SliderPLUS is a telescopic slider; in the middle both rails are flush. The rail icon under “Slider” shows this (green = centered). Clicking it drives to the center; **“Set center here”** uses the current position as the center. **“Measure center …”** (Gimbal section) measures both again – only needed if the rig was switched off without parking or the carriage was moved by hand.
 
-Keyframes werden relativ zu diesen Punkten gespeichert. Ohne Referenz in der aktuellen Sitzung zeigt die App einen Hinweis.
+Keyframes are stored relative to these points. Without a reference in the current session, the app shows a hint.
 
-**Parken beim Beenden**: Die App fragt beim Beenden, ob sie parken soll (Gimbal-Mitte, Slider-Mitte). Dann übernimmt sie diese Position beim nächsten Start automatisch – ohne Rückfrage und ohne Bewegung (für Autostart). Wird der Schlitten dazwischen verschoben, mit „Mitte hier setzen“ korrigieren. Beim Start bewegt sich die Anlage nie von selbst.
+**Park on quit**: when quitting, the app asks whether to park (gimbal center, slider center). On the next launch it then uses this position as the reference automatically – without prompts and without moving (for autostart). If the carriage was moved in between, correct it with “Set center here”. The rig never moves by itself on launch.
 
-**Halte-Modus (gegen die Auto-Sperre)**: Das Gimbal Module sperrt den Gimbal 180 s nach der letzten geplanten Fahrt (oder dem Entsperren) von selbst und dreht ihn dabei in die Lock-Position. Joystick-Eingaben zählen dafür nicht, eine laufende geplante Fahrt schon. Ist der Gimbal entsperrt und läuft 90 s keine Fahrt, hält die App die Position: Steht die Anlage auf keinem Keyframe, läuft ein unsichtbarer Loop zwischen der aktuellen Position und einer um Bruchteile eines Millimeters versetzten (Geräte-Slots 11/12). Steht sie auf einem Keyframe (dann würde ein Loop über die Kette laufen), versetzt sie alle 90 s den Slider um Bruchteile eines Millimeters und fährt per geplanter Fahrt direkt zurück. Oben steht dann „Position wird gehalten“; jede Bedienung beendet das Halten, Sperren ebenfalls. Kamerafahrten haben höchstens 9 Keyframes (Slot 10 bleibt frei, damit keine Kette zu den Halte-Slots entsteht). Wichtig: Das Gimbal Module löscht beim Löschen oder Überschreiben eines Slots alle Slots dahinter mit (an der Hardware geprüft) – reservierte Slots müssen daher hinter den Keyframes liegen.
+**Hold mode (against the auto-lock)**: the Gimbal Module locks the gimbal 180 s after the last planned move (or after unlocking) and turns it to its lock position. Joystick input does not count, a running planned move does. If the gimbal is unlocked and no move has run for 90 s, the app holds the position: if the rig is not on a keyframe, an invisible loop runs between the current position and one offset by a fraction of a millimeter (device slots 11/12). If it is on a keyframe (where a loop would run along the chain), it nudges the slider by a fraction of a millimeter every 90 s and drives straight back with a planned move. The top bar then shows “Holding position”; any operation ends holding, and so does locking. Camera moves have at most 9 keyframes (slot 10 stays empty so no chain to the hold slots can form). Important: the Gimbal Module deletes all slots behind a slot that is deleted or overwritten (verified on the hardware) – reserved slots therefore have to sit behind the keyframes.
 
-Eine Fahrt an den Schienen-Anschlag gibt es nicht: am echten SliderPLUS drückte der Motor dort gegen das Ende.
+There is no move into the end stop of the rails: on the real SliderPLUS the motor pushed against the end there.
 
-Zeigt der Slider „not paired“, war er schon in einem Verbund, der sich aufgelöst hat: Slider einmal aus- und einschalten, dann koppelt die App ihn wieder.
+If the slider shows “not paired”, it was already part of a layout that has dissolved: switch the slider off and on once, then the app pairs it again.
 
-## Fernsteuerung (Bitfocus Companion / HTTP)
+## Remote control (Bitfocus Companion / HTTP)
 
-schwenkwerk hat eine eingebaute HTTP-Schnittstelle, standardmäßig auf **Port 8090**, ohne Zugangsschlüssel. Ein- und ausschalten und Adresse kopieren über das Menü **„Fernsteuerung“**.
+schwenkwerk has a built-in HTTP interface, on **port 8090** by default, without an access key. Turn it on/off and copy the address via the **“Remote Control”** menu.
 
-| Methode | Pfad | Wirkung |
+| Method | Path | Action |
 |---|---|---|
-| GET | `/status` | Zustand als JSON (siehe unten) |
-| GET | `/moves` | Alle Kamerafahrten mit `index`, `name`, `selected`, `loaded`, `loading` |
-| GET | `/move/<Nr>` oder `/move/<Name>` | Status einer Kamerafahrt: `loaded` (liegt auf dem Gerät), `loading` (wird gerade geladen), `selected` |
-| POST | `/play` | Play der gewählten Kamerafahrt (lädt sie bei Bedarf zuerst) |
-| POST | `/loop` | Loop starten (Kamerafahrt muss auf dem Gerät sein) |
-| POST | `/stop` | Alles stoppen |
-| POST | `/move/<Nr>` oder `/move/<Name>` | Kamerafahrt wählen, laden und Keyframe 1 anfahren |
-| POST | `/goto/<Nr>` | Keyframe Nr. anfahren |
-| POST | `/center` | Slider in die Mitte fahren |
-| POST | `/setcenter` | Aktuelle Slider-Position als Mitte setzen |
-| POST | `/park` | Parken (Gimbal-Mitte, Slider-Mitte, Gimbal sperren) |
-| POST | `/lock`, `/unlock` | Gimbal sperren / entsperren |
+| GET | `/status` | State as JSON (see below) |
+| GET | `/moves` | All camera moves with `index`, `name`, `selected`, `loaded`, `loading` |
+| GET | `/move/<no>` or `/move/<name>` | State of one camera move: `loaded` (on the device), `loading` (being loaded), `selected` |
+| POST | `/play` | Play the selected camera move (loads it first if needed) |
+| POST | `/loop` | Start the loop (the move must be on the device) |
+| POST | `/stop` | Stop everything |
+| POST | `/move/<no>` or `/move/<name>` | Select a camera move, load it and go to keyframe 1 |
+| POST | `/goto/<no>` | Go to keyframe no. |
+| POST | `/center` | Move the slider to its center |
+| POST | `/setcenter` | Use the current slider position as the center |
+| POST | `/park` | Park (gimbal center, slider center, lock gimbal) |
+| POST | `/lock`, `/unlock` | Lock / unlock the gimbal |
 
-Antworten sind JSON mit `ok`, `message` bzw. `error` und dem aktuellen `status`. Beschäftigt oder nicht möglich → HTTP 409.
+Responses are JSON with `ok`, `message` or `error` and the current `status`. Busy or not possible → HTTP 409. Messages follow the language selected in the app.
 
-Felder von `/status` (Auswahl): `connected`, `busy`, `activity`, `playing`, `looping`, `move` / `selected_index` (gewählte Fahrt), `loaded_move` / `loaded_index` (Fahrt, die auf dem Gerät liegt; leer bzw. 0 = keine), `loading` / `loading_index`, `on_device`, `referenced`, `centered`, `slide_from_center`, `pan`, `tilt`, `slide`, `gimbal_locked`, `holding` (Halte-Modus aktiv), `battery`, `error`.
+`/status` fields (selection): `connected`, `busy`, `activity`, `playing`, `looping`, `move` / `selected_index` (selected move), `loaded_move` / `loaded_index` (move stored on the device; empty or 0 = none), `loading` / `loading_index`, `on_device`, `referenced`, `centered`, `slide_from_center`, `pan`, `tilt`, `slide`, `gimbal_locked`, `holding` (hold mode active), `battery`, `error`.
 
-**Schutz:** nur Anfragen aus dem lokalen Netz; Aktionen nur per POST und nicht aus Webbrowsern (Anfragen mit `Origin`-Header werden abgelehnt), damit keine Webseite die Anlage bewegen kann. Einen Zugangsschlüssel gibt es nicht – jeder im lokalen Netz kann die Anlage steuern.
+**Protection:** only requests from the local network; actions only via POST and not from web browsers (requests with an `Origin` header are rejected), so no website can move the rig. There is no access key – anyone on the local network can control the rig.
 
-**Companion einrichten:**
-1. In Companion eine Verbindung **„Generic: HTTP Requests“** anlegen, Base URL `http://<Adresse des Macs>:8090` (Menü „Fernsteuerung“ → Adresse kopieren).
-2. Taste anlegen → Aktion **POST**, URL z. B. `/play`, `/stop`, `/move/1`.
-3. STOP auf eine eigene, gut erreichbare Taste legen.
-4. Rückmeldung pro Kamerafahrt-Taste: regelmäßig `GET /move/<Nr>` abfragen (oder einmal `/status` bzw. `/moves`) und das JSON-Feld `loaded` (geladen) bzw. `loading` (lädt gerade) als Variable/Feedback nutzen – z. B. Taste grün bei `loaded`, gelb bei `loading`. Für Play/Loop entsprechend `playing` und `looping` aus `/status`.
+**Setting up Companion:**
+1. In Companion add a **“Generic: HTTP Requests”** connection, base URL `http://<address of the Mac>:8090` (menu “Remote Control” → copy address).
+2. Create a button → action **POST**, URL e.g. `/play`, `/stop`, `/move/1`.
+3. Put STOP on its own, easy-to-reach button.
+4. Feedback per camera-move button: poll `GET /move/<no>` regularly (or `/status` / `/moves` once) and use the JSON field `loaded` (loaded) or `loading` (loading) as a variable/feedback – e.g. button green when `loaded`, yellow when `loading`. For Play/Loop use `playing` and `looping` from `/status`.
 
-### Fertige Companion-Seite
+### Ready-made Companion page
 
-Im Ordner `companion/` liegt eine fertige Companion-Seite (Companion 5.1):
+The `companion/` folder contains a ready-made Companion page (Companion 5.1):
 
-- `gimbalcontrol-seite3.companionconfig` – Seite „GimbalControl“ (5 × 3 Tasten)
-- `gimbalcontrol-trigger-status.companionconfig` – Trigger „GimbalControl Status“
-- `make_companion_page.py` – erzeugt die Seite neu (Vorlage: ein Companion-Export)
+- `gimbalcontrol-seite3.companionconfig` – page “GimbalControl” (5 × 3 buttons)
+- `gimbalcontrol-trigger-status.companionconfig` – trigger “GimbalControl Status”
+- `make_companion_page.py` – regenerates the page (template: a Companion export)
 
-| | Spalte 1 | Spalte 2 | Spalte 3 | Spalte 4 |
+| | Column 1 | Column 2 | Column 3 | Column 4 |
 |---|---|---|---|---|
-| Zeile 1 | Fahrt 1 | Fahrt 2 | Fahrt 3 | Fahrt 4 |
-| Zeile 2 | PLAY | LOOP | **STOP** | MITTE anfahren |
-| Zeile 3 | MITTE setzen | PARKEN | GIMBAL sperren/entsperren | STATUS |
+| Row 1 | Move 1 | Move 2 | Move 3 | Move 4 |
+| Row 2 | PLAY | LOOP | **STOP** | Go to CENTER |
+| Row 3 | Set CENTER | PARK | GIMBAL lock/unlock | STATUS |
 
-Spalte 0 enthält wie auf den anderen Seiten die Seitennavigation. Fahrt-Tasten zeigen den Namen aus schwenkwerk; **grün** = geladen, **gelb** = lädt, **blau** = ausgewählt. PLAY/LOOP leuchten, solange sie laufen. STATUS zeigt Fahrt und Akku, gelb während einer Aktion, rot bei „OFFLINE“ (keine Antwort seit 4 s) oder „NICHT VERBUNDEN“.
+Column 0 holds the page navigation, as on the other pages. Move buttons show the name from schwenkwerk; **green** = loaded, **yellow** = loading, **blue** = selected. PLAY/LOOP light up while running. STATUS shows the move and battery, yellow during an action, red for “OFFLINE” (no answer for 4 s) or “NOT CONNECTED”. The button labels on this page are German.
 
-Einrichtung auf einem anderen Rechner:
-1. Verbindung **Generic: HTTP Requests** mit dem Namen `gimbalcontrol` anlegen, Base URL `http://<Mac mit schwenkwerk>:8090`.
-2. Unter **Variables → Custom Variables** die Variablen `gc_status` und `gc_moves` anlegen.
-3. **Triggers → Import** `gimbalcontrol-trigger-status.companionconfig` (fragt jede Sekunde `/status` und `/moves` ab und speichert sie als JSON-Objekt in die Variablen), einschalten.
-4. **Import / Export → Import** `gimbalcontrol-seite3.companionconfig`, als Ziel eine **neue Seite** wählen (nicht eine bestehende ersetzen) und die Verbindung mit `gimbalcontrol` verknüpfen.
+Setting it up on another computer:
+1. Add a **Generic: HTTP Requests** connection named `gimbalcontrol`, base URL `http://<Mac running schwenkwerk>:8090`.
+2. Under **Variables → Custom Variables** create the variables `gc_status` and `gc_moves`.
+3. **Triggers → Import** `gimbalcontrol-trigger-status.companionconfig` (polls `/status` and `/moves` every second and stores them as JSON objects in the variables), enable it.
+4. **Import / Export → Import** `gimbalcontrol-seite3.companionconfig`, choose a **new page** as the target (do not replace an existing one) and map the connection to `gimbalcontrol`.
 
-Hinweis: Ausdrücke in Aktionsfeldern (z. B. die URL der GIMBAL-Taste) müssen einzeilig sein; Stil-Ausdrücke dürfen mehrzeilig sein.
+Note: expressions in action fields (e.g. the URL of the GIMBAL button) must be single-line; style expressions may span several lines.
 
-Test im Terminal: `curl -X POST http://127.0.0.1:8090/play` · `curl http://127.0.0.1:8090/status`
+Test in Terminal: `curl -X POST http://127.0.0.1:8090/play` · `curl http://127.0.0.1:8090/status`
 
-Ist die macOS-Firewall aktiv, beim ersten Start „Eingehende Verbindungen erlauben“ für schwenkwerk bestätigen.
+If the macOS firewall is on, confirm “Allow incoming connections” for schwenkwerk on first launch.
 
-## Grenzen (SDK 0.1.4)
+## Limitations (SDK 0.1.4)
 
-- **Roll** des DJI RS lässt sich über das SDK nicht steuern, nur Pan und Tilt.
-- Die flüssige Kette erkennt Keyframes über Pan/Tilt (ca. 1°). Keyframes, die sich nur im Slider unterscheiden, sollten mindestens 2° Pan- oder Tilt-Abstand haben. Sonst „Schrittweise“ verwenden (die App warnt mit ⚠).
-- Werden Gimbal Module oder Slider ausgeschaltet, löscht das Gerät die gespeicherten Posen. Mit Referenz lädt die App sie automatisch neu (Auswahl der Kamerafahrt oder Play).
-- Das SDK kann keine Koordinaten direkt anfahren; Laden/Mitte anfahren arbeitet per Joystick mit Positionsrückmeldung (Genauigkeit ca. 0,3° / 0,3 cm).
-- Eine geplante Fahrt läuft auf dem Gerät weiter, wenn die Bluetooth-Verbindung abreißt. Den Netzschalter in Reichweite halten.
+- The **roll** axis of the DJI RS cannot be controlled through the SDK, only pan and tilt.
+- The smooth chain recognizes keyframes by pan/tilt (about 1°). Keyframes that differ only in the slider should be at least 2° apart in pan or tilt. Otherwise use “Step by step” (the app warns with ⚠).
+- When the Gimbal Module or the slider is switched off, the device deletes the stored poses. With a reference, the app reloads them automatically (selecting the move or Play).
+- The SDK cannot drive to coordinates directly; loading/going to the center uses the joystick with position feedback (accuracy about 0.3° / 0.3 cm).
+- A planned move keeps running on the device if the Bluetooth connection drops. Keep the power switch within reach.
 
-Simulation (nur für Entwicklung, nicht in der Oberfläche): `defaults write local.gimbalcontrol simulate -bool true`, zurück mit `false`.
+Simulation (development only, not in the interface): `defaults write local.gimbalcontrol simulate -bool true`, back with `false`.
 
-## Lizenz und Hinweise
+## License and notes
 
-- schwenkwerk steht unter der [MIT-Lizenz](LICENSE).
-- schwenkwerk ist ein unabhängiges Projekt und steht in keiner Verbindung zu edelkrone oder DJI. „edelkrone“, „SliderPLUS“, „DJI“ und „RS“ sind Marken ihrer jeweiligen Inhaber.
-- Das edelkrone SDK steht unter MIT-Lizenz; Python (python-build-standalone) unter der PSF-Lizenz und den Lizenzen der enthaltenen Bibliotheken.
-- Benutzung auf eigene Gefahr: Motorisierte Anlagen bewegen sich – Weg frei halten, Netzschalter in Reichweite.
+- schwenkwerk is released under the [MIT License](LICENSE).
+- schwenkwerk is an independent project and is not affiliated with edelkrone or DJI. “edelkrone”, “SliderPLUS”, “DJI” and “RS” are trademarks of their respective owners.
+- The edelkrone SDK is MIT-licensed; Python (python-build-standalone) is under the PSF license and the licenses of the included libraries.
+- Use at your own risk: motorized rigs move – keep the path clear and the power switch within reach.

@@ -72,6 +72,15 @@ final class RigModel: ObservableObject {
 
     // Zustand
     @Published var backendRunning = false
+    /// Sprache der Oberfläche: "de" (Deutsch) oder "en" (Englisch)
+    @Published var language: String = I18n.language {
+        didSet {
+            guard language != oldValue else { return }
+            I18n.language = language
+            UserDefaults.standard.set(language, forKey: I18n.languageKey)
+        }
+    }
+
     @Published var sdkVersion: String?
     @Published var pythonVersion: String?
 
@@ -86,14 +95,14 @@ final class RigModel: ObservableObject {
     /// Verbund in Worten, z. B. „Kopf (Pan/Tilt) auf Slider“
     var layoutDescription: String {
         switch layout {
-        case "pan_tilt_and_slide": return "Kopf (Pan/Tilt) auf Slider"
-        case "pan_tilt": return "nur Kopf (Pan/Tilt), kein Slider gekoppelt"
+        case "pan_tilt_and_slide": return tr("Kopf (Pan/Tilt) auf Slider")
+        case "pan_tilt": return tr("nur Kopf (Pan/Tilt), kein Slider gekoppelt")
         case "": return "–"
         default: return layout
         }
     }
     var axesDescription: String {
-        let names = ["pan": "Pan", "tilt": "Tilt", "slide": "Slider"]
+        let names = ["pan": tr("Pan"), "tilt": tr("Tilt"), "slide": tr("Slider")]
         return axes.map { names[$0] ?? $0 }.joined(separator: ", ")
     }
     @Published var units: [FoundUnit] = []
@@ -164,7 +173,7 @@ final class RigModel: ObservableObject {
             self.looping = false
             self.playing = false
             if code != 0 {
-                var msg = "Backend beendet (Code \(code))."
+                var msg = tr("Backend beendet (Code \(code)).")
                 if code == 134 || code == 6 {
                     msg += " macOS hat den Bluetooth-Zugriff verweigert: Systemeinstellungen → Datenschutz & Sicherheit → Bluetooth → schwenkwerk erlauben."
                 }
@@ -175,7 +184,7 @@ final class RigModel: ObservableObject {
         installKeyMonitor()
         api.onLog = { [weak self] level, msg in DispatchQueue.main.async { self?.addLog(level, msg) } }
         api.handler = { [weak self] method, path, query in
-            guard let self else { return (503, ["error": "nicht bereit"]) }
+            guard let self else { return (503, ["error": tr("nicht bereit")]) }
             return await self.handleApi(method: method, path: path, query: query)
         }
         configureApi()
@@ -196,7 +205,7 @@ final class RigModel: ObservableObject {
     func autoConnect() {
         guard !lastHeadMac.isEmpty else { showConnect = true; return }
         connecting = true
-        addLog("info", "Verbinde automatisch mit den zuletzt benutzten Geräten …")
+        addLog("info", tr("Verbinde automatisch mit den zuletzt benutzten Geräten …"))
         send("connect", ["auto": true, "mac": lastHeadMac,
                          "with_modules": lastModuleMac.isEmpty ? [] : [lastModuleMac],
                          "mute_buzzer": muteBuzzer])
@@ -206,7 +215,7 @@ final class RigModel: ObservableObject {
 
     func startBackend() {
         guard let script = Bundle.main.url(forResource: "rig_backend", withExtension: "py") else {
-            lastError = "rig_backend.py nicht gefunden"
+            lastError = tr("rig_backend.py nicht gefunden")
             return
         }
         do {
@@ -214,7 +223,7 @@ final class RigModel: ObservableObject {
             backendRunning = true
             lastError = nil
         } catch {
-            lastError = "Python konnte nicht gestartet werden (\(pythonPath)): \(error.localizedDescription)"
+            lastError = tr("Python konnte nicht gestartet werden (\(pythonPath)): \(error.localizedDescription)")
         }
     }
 
@@ -299,7 +308,7 @@ final class RigModel: ObservableObject {
     /// Maus-Fahrt – auch wenn das Loslassen nie beim Button ankam.
     private func jogTick() {
         if !mouseJogAxes.isEmpty && (NSEvent.pressedMouseButtons & 1) == 0 {
-            addLog("warning", "Joystick: Maustaste nicht mehr gedrückt – Fahrt gestoppt")
+            addLog("warning", tr("Joystick: Maustaste nicht mehr gedrückt – Fahrt gestoppt"))
             for a in mouseJogAxes { jogState[a] = nil }
             mouseJogAxes = []
             if jogState.isEmpty { jogTimer?.invalidate(); jogTimer = nil }
@@ -359,8 +368,8 @@ final class RigModel: ObservableObject {
             deviceMoveID = id
             return true
         }
-        addLog("warning", "Diese Kamerafahrt ist nicht auf dem Gerät – erst auswählen/laden, dann Keyframes setzen")
-        lastError = "Kamerafahrt erst laden (in der Liste auswählen)"
+        addLog("warning", tr("Diese Kamerafahrt ist nicht auf dem Gerät – erst auswählen/laden, dann Keyframes setzen"))
+        lastError = tr("Kamerafahrt erst laden (in der Liste auswählen)")
         return false
     }
 
@@ -384,7 +393,7 @@ final class RigModel: ObservableObject {
         guard keyframes.indices.contains(j) else { return }
         var list = keyframes
         list.swapAt(i, j)
-        applyKeyframeEdit(list, firstChanged: min(i, j), what: "Keyframe \(i + 1) → \(j + 1) verschoben")
+        applyKeyframeEdit(list, firstChanged: min(i, j), what: tr("Keyframe \(i + 1) → \(j + 1) verschoben"))
     }
 
     /// Einzelnen Keyframe löschen.
@@ -397,10 +406,10 @@ final class RigModel: ObservableObject {
             if connected && deviceMoveID == selectedMoveID?.uuidString { send("clear", ["slot": kf.slot]) }
             freshSlots.remove(kf.slot)
             keyframes = list
-            addLog("info", "Keyframe \(i + 1) gelöscht")
+            addLog("info", tr("Keyframe \(i + 1) gelöscht"))
             return
         }
-        applyKeyframeEdit(list, firstChanged: i, what: "Keyframe \(i + 1) gelöscht")
+        applyKeyframeEdit(list, firstChanged: i, what: tr("Keyframe \(i + 1) gelöscht"))
     }
 
     /// Neue Reihenfolge übernehmen: Slots neu nummerieren. Lag die Fahrt auf dem Gerät,
@@ -415,7 +424,7 @@ final class RigModel: ObservableObject {
         if wasOnDevice {
             deviceMoveID = ""
             if connected { send("clear", ["slot": firstChanged]) }
-            addLog("info", "\(what) – Kamerafahrt muss neu aufs Gerät geladen werden")
+            addLog("info", tr("\(what) – Kamerafahrt muss neu aufs Gerät geladen werden"))
         } else {
             addLog("info", what)
         }
@@ -454,7 +463,7 @@ final class RigModel: ObservableObject {
         for other in keyframes where other.id != kf.id {
             guard let op = other.pan, let ot = other.tilt else { continue }
             if abs(op - p) < 2 && abs(ot - t) < 2 {
-                return "Pan/Tilt weniger als 2° von Keyframe \(other.slot + 1) entfernt – die flüssige Kette kann dort hängen bleiben. Gimbal etwas weiter drehen oder „Schrittweise“ nutzen."
+                return tr("Pan/Tilt weniger als 2° von Keyframe \(other.slot + 1) entfernt – die flüssige Kette kann dort hängen bleiben. Gimbal etwas weiter drehen oder „Schrittweise“ nutzen.")
             }
         }
         return nil
@@ -486,7 +495,7 @@ final class RigModel: ObservableObject {
     func setReferenceDirect(pan: Double, slide: Double) {
         reference = RigReference(pan: pan, slide: slide)
         applyReference()
-        addLog("info", String(format: "Referenz gesetzt (Debug): Gimbal-Mitte Pan %.1f°, Slider-Mitte %.1f cm", pan, slide))
+        addLog("info", String(format: tr("Referenz gesetzt (Debug): Gimbal-Mitte Pan %.1f°, Slider-Mitte %.1f cm"), pan, slide))
     }
 
     private func applyReference() {
@@ -589,9 +598,9 @@ final class RigModel: ObservableObject {
             return d
         }
         switch mode {
-        case .reference: addLog("info", "Stelle \(keyframes.count) Keyframes mit Referenz wieder her")
-        case .firstKeyframe: addLog("info", String(format: "Stelle %d Keyframes wieder her (Pan-Versatz %+.1f°)", keyframes.count, offset))
-        case .absolute: addLog("info", "Stelle \(keyframes.count) Keyframes absolut wieder her")
+        case .reference: addLog("info", tr("Stelle \(keyframes.count) Keyframes mit Referenz wieder her"))
+        case .firstKeyframe: addLog("info", String(format: tr("Stelle %d Keyframes wieder her (Pan-Versatz %+.1f°)"), keyframes.count, offset))
+        case .absolute: addLog("info", tr("Stelle \(keyframes.count) Keyframes absolut wieder her"))
         }
         // Die wiederhergestellten Keyframes gehören danach zu dieser Verbindung.
         freshSlots.formUnion(keyframes.map(\.slot))
@@ -640,7 +649,7 @@ final class RigModel: ObservableObject {
         }
         playing = true
         let from = here == last ? last : first
-        addLog("info", "Play: " + (needsStart ? "erst zu Keyframe 1, dann " : "") + "Keyframe \(from + 1) → \(order.last! + 1)")
+        addLog("info", "Play: " + (needsStart ? "erst zu Keyframe 1, dann " : "") + tr("Keyframe \(from + 1) → \(order.last! + 1)"))
         send("sequence", ["steps": steps, "speed": playSpeed, "acceleration": playAccel])
     }
 
@@ -670,9 +679,9 @@ final class RigModel: ObservableObject {
         case "hello":
             sdkVersion = e["sdk"] as? String
             pythonVersion = e["python"] as? String
-            addLog("info", "\(Self.appVersionText) · edelkrone SDK \(sdkVersion ?? "nicht gefunden")"
+            addLog("info", tr("\(Self.appVersionText) · edelkrone SDK \(sdkVersion ?? tr("nicht gefunden"))")
                    + (pythonVersion.map { " · Python \($0)" } ?? ""))
-            if let err = e["error"] as? String { lastError = err; addLog("error", err) }
+            if let err = e["error"] as? String { lastError = tr(err); addLog("error", err) }
         case "status":
             pan = e["pan"] as? Double
             tilt = e["tilt"] as? Double
@@ -691,8 +700,8 @@ final class RigModel: ObservableObject {
             }
             if let c = e["connected"] as? Bool, !c, connected {
                 connected = false
-                lastError = "Verbindung verloren"
-                addLog("error", "Verbindung zur Anlage verloren")
+                lastError = tr("Verbindung verloren")
+                addLog("error", tr("Verbindung zur Anlage verloren"))
             }
         case "discovered":
             let list = e["units"] as? [[String: Any]] ?? []
@@ -701,7 +710,7 @@ final class RigModel: ObservableObject {
                           signal: $0["signal"] as? Int ?? 0, layout: $0["layout"] as? String ?? "",
                           modules: $0["modules"] as? [String] ?? [], recognised: $0["recognised"] as? Bool ?? false)
             }
-            addLog("info", "\(units.count) Gerät(e) gefunden")
+            addLog("info", tr("\(units.count) Gerät(e) gefunden"))
         case "connected":
             connected = true
             connecting = false
@@ -718,18 +727,18 @@ final class RigModel: ObservableObject {
             layout = e["layout"] as? String ?? ""
             axes = e["axes"] as? [String] ?? []
             lastError = nil
-            addLog("info", "Verbunden: \(deviceName) · Layout \(layout) · Achsen \(axes.joined(separator: ", "))")
-            addLog("info", "Gerät: \(deviceName) – per Bluetooth verbunden, steuert den DJI-Gimbal; der Slider wird darüber mitgesteuert")
-            addLog("info", "Verbund: \(layout) = \(layoutDescription) · Achsen: \(axesDescription)")
+            addLog("info", tr("Verbunden: \(deviceName) · Layout \(layout) · Achsen \(axes.joined(separator: ", "))"))
+            addLog("info", tr("Gerät: \(deviceName) – per Bluetooth verbunden, steuert den DJI-Gimbal; der Slider wird darüber mitgesteuert"))
+            addLog("info", tr("Verbund: \(layout) = \(layoutDescription) · Achsen: \(axesDescription)"))
             if !axes.contains("slide") {
-                addLog("warning", "Slider nicht gekoppelt – nur Pan/Tilt steuerbar. Slider aus- und einschalten, dann neu verbinden.")
+                addLog("warning", tr("Slider nicht gekoppelt – nur Pan/Tilt steuerbar. Slider aus- und einschalten, dann neu verbinden."))
             }
         case "disconnected":
             connected = false
-            addLog("info", "Getrennt")
+            addLog("info", tr("Getrennt"))
         case "busy":
             busy = e["busy"] as? Bool ?? false
-            busyLabel = e["label"] as? String
+            busyLabel = (e["label"] as? String).map(tr)
             if !busy { playing = false; looping = false; loadingMoveID = nil }
         case "stored":
             let slot = e["slot"] as? Int ?? -1
@@ -739,10 +748,10 @@ final class RigModel: ObservableObject {
             if let i = keyframes.firstIndex(where: { $0.slot == slot }) {
                 keyframes[i] = Keyframe(id: keyframes[i].id, slot: slot, pan: kf.pan, tilt: kf.tilt, slide: kf.slide,
                                     relPan: keyframes[i].relPan, relSlide: keyframes[i].relSlide)
-                addLog("info", "Keyframe \(slot + 1) neu gesetzt")
+                addLog("info", tr("Keyframe \(slot + 1) neu gesetzt"))
             } else {
                 keyframes.append(kf)
-                addLog("info", "Keyframe \(slot + 1) gespeichert")
+                addLog("info", tr("Keyframe \(slot + 1) gespeichert"))
             }
             pendingStoreSlot = nil
             freshSlots.insert(slot)
@@ -793,8 +802,8 @@ final class RigModel: ObservableObject {
                 connecting = false
                 showConnect = true
             }
-            let msg = e["msg"] as? String ?? "Fehler"
-            lastError = msg
+            let msg = e["msg"] as? String ?? tr("Fehler")
+            lastError = tr(msg)
             addLog("error", msg)
         case "log":
             let level = e["level"] as? String ?? "info"
@@ -810,7 +819,8 @@ final class RigModel: ObservableObject {
         return log.map { "\(f.string(from: $0.time)) [\($0.level)] \($0.text)" }.joined(separator: "\n")
     }
 
-    func addLog(_ level: String, _ text: String) {
+    func addLog(_ level: String, _ raw: String) {
+        let text = tr(raw)   // auch Meldungen des Backends (dort deutsch)
         log.append(LogLine(level: level, text: text))
         if log.count > 300 { log.removeFirst(log.count - 300) }
         Self.appendLogFile(level, text)
@@ -883,7 +893,7 @@ final class RigModel: ObservableObject {
             if !api.isRunning || api.port != port { api.start(port: port) }
         } else if api.isRunning {
             api.stop()
-            addLog("info", "Fernsteuerung aus")
+            addLog("info", tr("Fernsteuerung aus"))
         }
     }
 
@@ -975,67 +985,67 @@ final class RigModel: ObservableObject {
     func handleApi(method: String, path: [String], query: [String: String]) async -> (Int, Any) {
         let cmd = path.first?.lowercased() ?? "status"
         func ok(_ msg: String) -> (Int, Any) {
-            addLog("info", "Fernsteuerung: \(msg)")
+            addLog("info", tr("Fernsteuerung: \(msg)"))
             return (200, ["ok": true, "message": msg, "status": statusDict()])
         }
         func fail(_ code: Int, _ msg: String) -> (Int, Any) { (code, ["ok": false, "error": msg, "status": statusDict()]) }
         let needsRig: Set<String> = ["play", "loop", "move", "goto", "center", "setcenter", "park", "lock", "unlock"]
-        if needsRig.contains(cmd) && method == "POST" && !connected { return fail(409, "Nicht verbunden") }
+        if needsRig.contains(cmd) && method == "POST" && !connected { return fail(409, tr("Nicht verbunden")) }
 
         switch cmd {
         case "", "status":
             return (200, statusDict())
         case "debug":
             // Nur zum Testen: `defaults write local.gimbalcontrol debugApi -bool true`
-            guard UserDefaults.standard.bool(forKey: "debugApi") else { return (404, ["error": "nicht gefunden"]) }
+            guard UserDefaults.standard.bool(forKey: "debugApi") else { return (404, ["error": tr("nicht gefunden")]) }
             return AppShell.shared.debug(method: method, path: path, query: query)
         case "moves":
             return (200, ["ts": Int(Date().timeIntervalSince1970), "moves": moves.map { moveInfo($0) }])
         case "stop":
             stop()
-            return ok("Stop")
+            return ok(tr("Stop"))
         case "play":
-            guard !busy else { return fail(409, "Anlage ist beschäftigt (\(busyLabel ?? ""))") }
-            guard keyframes.count >= 2 else { return fail(409, "Mindestens 2 Keyframes nötig") }
-            guard canPlayOrLoad else { return fail(409, "Kamerafahrt nicht auf dem Gerät und ohne Referenz – erst Mitte setzen") }
+            guard !busy else { return fail(409, tr("Anlage ist beschäftigt (\(busyLabel ?? ""))")) }
+            guard keyframes.count >= 2 else { return fail(409, tr("Mindestens 2 Keyframes nötig")) }
+            guard canPlayOrLoad else { return fail(409, tr("Kamerafahrt nicht auf dem Gerät und ohne Referenz – erst Mitte setzen")) }
             play()
-            return ok("Play „\(selectedMove?.name ?? "")“")
+            return ok(tr("Play „\(selectedMove?.name ?? "")“"))
         case "loop":
-            guard !busy else { return fail(409, "Anlage ist beschäftigt (\(busyLabel ?? ""))") }
-            guard canPlay else { return fail(409, "Kamerafahrt erst laden (/move) – Loop braucht sie auf dem Gerät") }
+            guard !busy else { return fail(409, tr("Anlage ist beschäftigt (\(busyLabel ?? ""))")) }
+            guard canPlay else { return fail(409, tr("Kamerafahrt erst laden (/move) – Loop braucht sie auf dem Gerät")) }
             startLoop()
-            return ok("Loop „\(selectedMove?.name ?? "")“")
+            return ok(tr("Loop „\(selectedMove?.name ?? "")“"))
         case "move":
-            guard path.count >= 2, let mv = findMove(path[1]) else { return fail(404, "Kamerafahrt nicht gefunden") }
+            guard path.count >= 2, let mv = findMove(path[1]) else { return fail(404, tr("Kamerafahrt nicht gefunden")) }
             if method == "GET" { return (200, moveInfo(mv)) }
             selectMove(mv.id, drive: true)
-            return ok("Kamerafahrt „\(mv.name)“ gewählt")
+            return ok(tr("Kamerafahrt „\(mv.name)“ gewählt"))
         case "goto":
-            guard path.count >= 2, let n = Int(path[1]), n >= 1, n <= keyframes.count else { return fail(404, "Keyframe nicht gefunden") }
-            guard !busy else { return fail(409, "Anlage ist beschäftigt") }
-            guard selectedIsOnDevice else { return fail(409, "Kamerafahrt erst laden (/move)") }
+            guard path.count >= 2, let n = Int(path[1]), n >= 1, n <= keyframes.count else { return fail(404, tr("Keyframe nicht gefunden")) }
+            guard !busy else { return fail(409, tr("Anlage ist beschäftigt")) }
+            guard selectedIsOnDevice else { return fail(409, tr("Kamerafahrt erst laden (/move)")) }
             goTo(keyframes[n - 1])
-            return ok("Fahre zu Keyframe \(n)")
+            return ok(tr("Fahre zu Keyframe \(n)"))
         case "center":
-            guard !busy else { return fail(409, "Anlage ist beschäftigt") }
-            guard reference != nil else { return fail(409, "Mitte unbekannt – erst /setcenter") }
+            guard !busy else { return fail(409, tr("Anlage ist beschäftigt")) }
+            guard reference != nil else { return fail(409, tr("Mitte unbekannt – erst /setcenter")) }
             driveSliderToCenter()
-            return ok("Slider fährt zur Mitte")
+            return ok(tr("Slider fährt zur Mitte"))
         case "setcenter":
-            guard !busy else { return fail(409, "Anlage ist beschäftigt") }
+            guard !busy else { return fail(409, tr("Anlage ist beschäftigt")) }
             setCenterHere()
-            return ok("Mitte gesetzt")
+            return ok(tr("Mitte gesetzt"))
         case "park":
-            guard !busy else { return fail(409, "Anlage ist beschäftigt") }
-            guard reference != nil else { return fail(409, "Mitte unbekannt – erst /setcenter") }
+            guard !busy else { return fail(409, tr("Anlage ist beschäftigt")) }
+            guard reference != nil else { return fail(409, tr("Mitte unbekannt – erst /setcenter")) }
             park()
-            return ok("Parken")
+            return ok(tr("Parken"))
         case "lock":
-            lockGimbal(); return ok("Gimbal sperren")
+            lockGimbal(); return ok(tr("Gimbal sperren"))
         case "unlock":
-            unlockGimbal(); return ok("Gimbal entsperren")
+            unlockGimbal(); return ok(tr("Gimbal entsperren"))
         default:
-            return fail(404, "Unbekannter Befehl. Verfügbar: GET /status, /moves, /move/<Nr|Name> · POST /play, /loop, /stop, /move/<Nr|Name>, /goto/<Nr>, /center, /setcenter, /park, /lock, /unlock")
+            return fail(404, tr("Unbekannter Befehl. Verfügbar: GET /status, /moves, /move/<Nr|Name> · POST /play, /loop, /stop, /move/<Nr|Name>, /goto/<Nr>, /center, /setcenter, /park, /lock, /unlock"))
         }
     }
 
@@ -1055,18 +1065,18 @@ final class RigModel: ObservableObject {
         // Diagnose: Reihenfolge oder Anzahl einer Fahrt ändert sich
         if moves[i].keyframes.map(\.id) != keyframes.map(\.id) {
             let pans = keyframes.map { $0.pan.map { String(format: "%.0f°", $0) } ?? "–" }.joined(separator: ", ")
-            addLog("debug", "Keyframes von „\(moves[i].name)“: \(pans)")
+            addLog("debug", tr("Keyframes von „\(moves[i].name)“: \(pans)"))
         }
         moves[i].keyframes = keyframes
     }
 
     func newMove() {
         var n = moves.count + 1
-        while moves.contains(where: { $0.name == "Kamerafahrt \(n)" }) { n += 1 }
-        let m = CameraMove(name: "Kamerafahrt \(n)")
+        while moves.contains(where: { $0.name == tr("Kamerafahrt \(n)") }) { n += 1 }
+        let m = CameraMove(name: tr("Kamerafahrt \(n)"))
         moves.append(m)
         selectMove(m.id, drive: false)
-        addLog("info", "Neue Kamerafahrt „\(m.name)“ angelegt")
+        addLog("info", tr("Neue Kamerafahrt „\(m.name)“ angelegt"))
     }
 
     func renameMove(_ id: UUID, to name: String) {
@@ -1085,7 +1095,7 @@ final class RigModel: ObservableObject {
             // Ersatz auswählen, ohne zu fahren: nur eine bewusste Auswahl bewegt die Anlage
             selectMove(moves[min(i, moves.count - 1)].id, drive: false)
         }
-        addLog("info", "Kamerafahrt „\(name)“ gelöscht")
+        addLog("info", tr("Kamerafahrt „\(name)“ gelöscht"))
     }
 
     /// Wählt eine Kamerafahrt. Mit drive: lädt sie aufs Gerät (falls nötig)
@@ -1108,17 +1118,17 @@ final class RigModel: ObservableObject {
             return
         }
         guard allHaveReference else {
-            addLog("warning", "Diese Kamerafahrt wurde ohne Referenz gesetzt – bitte über „Wiederherstellen …“ laden")
+            addLog("warning", tr("Diese Kamerafahrt wurde ohne Referenz gesetzt – bitte über „Wiederherstellen …“ laden"))
             showRestoreSheet = true
             return
         }
         guard reference != nil else {
             pendingLoadMoveID = id
-            addLog("info", "Für das Laden wird die Mitte gebraucht – bitte Referenz messen")
+            addLog("info", tr("Für das Laden wird die Mitte gebraucht – bitte Referenz messen"))
             showReferenceWizard = true
             return
         }
-        addLog("info", "Lade „\(selectedMove?.name ?? "")“ aufs Gerät und fahre zu Keyframe 1 …")
+        addLog("info", tr("Lade „\(selectedMove?.name ?? "")“ aufs Gerät und fahre zu Keyframe 1 …"))
         restoreKeyframes(mode: .reference, reverse: true)
     }
 

@@ -8,9 +8,9 @@ enum StartMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .window: return "Mit Fenster"
-        case .minimized: return "Minimiert (im Dock)"
-        case .tray: return "Nur in der Menüleiste"
+        case .window: return tr("Mit Fenster")
+        case .minimized: return tr("Minimiert (im Dock)")
+        case .tray: return tr("Nur in der Menüleiste")
         }
     }
 }
@@ -41,11 +41,11 @@ final class AppShell: NSObject, NSMenuDelegate {
     var launchAtLogin: Bool { SMAppService.mainApp.status == .enabled }
     var launchAtLoginStatus: String {
         switch SMAppService.mainApp.status {
-        case .enabled: return "aktiv"
-        case .requiresApproval: return "wartet auf Freigabe in den Systemeinstellungen"
-        case .notRegistered: return "aus"
-        case .notFound: return "nicht gefunden"
-        @unknown default: return "unbekannt"
+        case .enabled: return tr("aktiv")
+        case .requiresApproval: return tr("wartet auf Freigabe in den Systemeinstellungen")
+        case .notRegistered: return tr("aus")
+        case .notFound: return tr("nicht gefunden")
+        @unknown default: return tr("unbekannt")
         }
     }
     @discardableResult
@@ -54,7 +54,7 @@ final class AppShell: NSObject, NSMenuDelegate {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             return nil
         } catch {
-            model?.addLog("error", "Anmeldeobjekt: \(error.localizedDescription)")
+            model?.addLog("error", tr("Anmeldeobjekt: \(error.localizedDescription)"))
             return error.localizedDescription
         }
     }
@@ -186,26 +186,26 @@ final class AppShell: NSObject, NSMenuDelegate {
             menu.addItem(it)
             return it
         }
-        _ = add("schwenkwerk öffnen", #selector(menuOpen))
+        _ = add(tr("schwenkwerk öffnen"), #selector(menuOpen))
         menu.addItem(.separator())
         guard let m = model else { return }
-        let header = add("Kamerafahrten", nil, enabled: false)
+        let header = add(tr("Kamerafahrten"), nil, enabled: false)
         header.isEnabled = false
         for (i, mv) in m.moves.enumerated() {
             let it = add(mv.name, #selector(menuSelectMove(_:)), tag: i, enabled: m.connected && !m.busy)
             it.state = mv.id == m.selectedMoveID ? .on : .off
             it.indentationLevel = 1
-            if m.isLoaded(mv) { it.title = mv.name + "  (geladen)" }
+            if m.isLoaded(mv) { it.title = mv.name + tr("  (geladen)") }
         }
         menu.addItem(.separator())
-        var status = m.connected ? "Verbunden" : "Nicht verbunden"
-        if m.connected, let b = m.battery { status += " · Akku \(Int(b)) %" }
+        var status = m.connected ? tr("Verbunden") : tr("Nicht verbunden")
+        if m.connected, let b = m.battery { status += tr(" · Akku \(Int(b)) %") }
         if m.busy, let l = m.busyLabel { status += " · \(l)" }
-        if m.holding { status += " · Position wird gehalten" }
+        if m.holding { status += tr(" · Position wird gehalten") }
         _ = add(status, nil, enabled: false)
         menu.addItem(.separator())
-        _ = add("Einstellungen …", #selector(menuSettings))
-        _ = add("schwenkwerk beenden …", #selector(menuQuit))
+        _ = add(tr("Einstellungen …"), #selector(menuSettings))
+        _ = add(tr("schwenkwerk beenden …"), #selector(menuQuit))
     }
 
     @objc private func menuOpen() { showWindow() }
@@ -241,7 +241,7 @@ final class AppShell: NSObject, NSMenuDelegate {
             guard method == "POST", path.count > 2 else { return (400, ["error": "show|hide|close|minimize"]) }
             let action = path[2]
             let known = ["show", "hide", "close", "minimize", "settings", "reconnect", "dismiss-sheet"]
-            guard known.contains(action) else { return (400, ["error": "unbekannt"]) }
+            guard known.contains(action) else { return (400, ["error": tr("unbekannt")]) }
             RunLoop.main.perform(inModes: [.common]) { self.debugWindow(action) }
             return (200, ["ok": true])
         case "reference":
@@ -251,6 +251,7 @@ final class AppShell: NSObject, NSMenuDelegate {
             return (200, ["ok": true])
         case "settings":
             if method == "POST" {
+                if let v = query["language"], ["de", "en"].contains(v) { model?.language = v }
                 if let v = query["startMode"], let mode = StartMode(rawValue: v) { startMode = mode }
                 if let v = query["closeToTray"] { closeToTray = v == "1" || v == "true" }
                 if let v = query["buzzer"] { model?.setBuzzer(on: v == "1" || v == "true") }
@@ -325,7 +326,8 @@ final class AppShell: NSObject, NSMenuDelegate {
 
     private func settingsState() -> [String: Any] {
         ["startMode": startMode.rawValue, "closeToTray": closeToTray,
-         "buzzer": !(model?.muteBuzzer ?? false), "launchAtLogin": launchAtLoginStatus]
+         "buzzer": !(model?.muteBuzzer ?? false), "launchAtLogin": launchAtLoginStatus,
+         "language": I18n.language]
     }
 
     private func uiState() -> [String: Any] {
@@ -387,69 +389,89 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Übersicht") {
-                LabeledContent("Version", value: RigModel.appVersionText)
-                LabeledContent("Quellcode") {
+            Section {
+                HStack(spacing: 14) {
+                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("schwenkwerk").font(.title2.bold())
+                        Text(RigModel.appVersionText.replacingOccurrences(of: "schwenkwerk ", with: ""))
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 2)
+                Picker(selection: $m.language) {
+                    Text("Deutsch (German)").tag("de")
+                    Text("English").tag("en")
+                } label: {
+                    Label(tr("Sprache") + (I18n.isEnglish ? "" : " / Language"), systemImage: "globe")
+                }
+            }
+            Section(tr("Übersicht")) {
+                LabeledContent(tr("Version"), value: RigModel.appVersionText)
+                LabeledContent(tr("Quellcode")) {
                     Link("github.com/tekone-dev/schwenkwerk",
                          destination: URL(string: "https://github.com/tekone-dev/schwenkwerk")!)
                 }
-                LabeledContent("edelkrone SDK", value: (m.sdkVersion ?? "–") + (m.pythonVersion.map { " · Python \($0)" } ?? ""))
-                LabeledContent("Gerät") {
-                    Text(m.connected ? m.deviceName : "nicht verbunden").foregroundStyle(m.connected ? Color.primary : Color.secondary)
+                LabeledContent(tr("edelkrone SDK"), value: (m.sdkVersion ?? "–") + (m.pythonVersion.map { " · Python \($0)" } ?? ""))
+                LabeledContent(tr("Gerät")) {
+                    Text(m.connected ? m.deviceName : tr("nicht verbunden")).foregroundStyle(m.connected ? Color.primary : Color.secondary)
                 }
                 if m.connected {
-                    LabeledContent("Verbund") {
+                    LabeledContent(tr("Verbund")) {
                         VStack(alignment: .trailing, spacing: 1) {
                             Text(m.layoutDescription)
                             Text(m.layout).font(.caption).foregroundStyle(.secondary)
                         }
                     }
-                    LabeledContent("Achsen") {
+                    LabeledContent(tr("Achsen")) {
                         Text(m.axesDescription).foregroundStyle(m.axes.contains("slide") ? Color.primary : Color.orange)
                     }
                 }
             }
-            Section("Anlage") {
-                Toggle("Piepen bei Keyframes", isOn: Binding(
+            Section(tr("Anlage")) {
+                Toggle(tr("Piepen bei Keyframes"), isOn: Binding(
                     get: { !m.muteBuzzer }, set: { m.setBuzzer(on: $0) }))
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Geräte")
-                        Text(m.connected ? "Verbunden mit \(m.deviceName)" : "Nicht verbunden")
+                        Text(tr("Geräte"))
+                        Text(m.connected ? tr("Verbunden mit \(m.deviceName)") : tr("Nicht verbunden"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Geräte neu verbinden …") { AppShell.shared.reconnectDevices() }
+                    Button(tr("Geräte neu verbinden …")) { AppShell.shared.reconnectDevices() }
                 }
             }
-            Section("Start") {
-                Toggle("Bei der Anmeldung starten", isOn: Binding(
+            Section(tr("Start")) {
+                Toggle(tr("Bei der Anmeldung starten"), isOn: Binding(
                     get: { st.loginOn },
                     set: { on in
                         st.loginError = AppShell.shared.setLaunchAtLogin(on)
                         st.reload()
                     }))
-                if st.loginStatus != "aktiv" && st.loginStatus != "aus" {
-                    Text("Status: \(st.loginStatus)").font(.caption).foregroundStyle(.orange)
+                if st.loginStatus != tr("aktiv") && st.loginStatus != tr("aus") {
+                    Text(tr("Status: \(st.loginStatus)")).font(.caption).foregroundStyle(.orange)
                 }
                 if let e = st.loginError { Text(e).font(.caption).foregroundStyle(.red) }
-                Picker("Beim Start", selection: $st.startMode) {
+                Picker(tr("Beim Start"), selection: $st.startMode) {
                     ForEach(StartMode.allCases) { Text($0.title).tag($0) }
                 }
                 .onChange(of: st.startMode) { _, v in AppShell.shared.startMode = v }
             }
-            Section("Fenster") {
-                Toggle("Beim Schließen in die Menüleiste", isOn: $st.closeToTray)
+            Section(tr("Fenster")) {
+                Toggle(tr("Beim Schließen in die Menüleiste"), isOn: $st.closeToTray)
                     .onChange(of: st.closeToTray) { _, v in AppShell.shared.closeToTray = v }
                 Text(st.closeToTray
-                     ? "Das Fenster verschwindet in die Menüleiste; die App läuft weiter (Fernsteuerung bleibt erreichbar). Beenden über das Menüleisten-Symbol."
-                     : "Schließen beendet die App (mit der Frage, ob geparkt werden soll).")
+                     ? tr("Das Fenster verschwindet in die Menüleiste; die App läuft weiter (Fernsteuerung bleibt erreichbar). Beenden über das Menüleisten-Symbol.")
+                     : tr("Schließen beendet die App (mit der Frage, ob geparkt werden soll)."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460)
-        .navigationTitle("schwenkwerk – Einstellungen")
+        .scrollDisabled(true)
+        .fixedSize(horizontal: false, vertical: true)   // so hoch wie der Inhalt, ohne Scrollen
+        .frame(width: 480)
+        .navigationTitle(tr("schwenkwerk – Einstellungen"))
         .onAppear { st.reload() }
     }
 }

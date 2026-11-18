@@ -31,8 +31,8 @@ final class ApiServer {
             l.newConnectionHandler = { [weak self] c in self?.accept(c) }
             l.stateUpdateHandler = { [weak self] st in
                 switch st {
-                case .ready: self?.onLog?("info", "Fernsteuerung aktiv auf Port \(port)")
-                case .failed(let e): self?.onLog?("error", "Fernsteuerung: Port \(port) nicht verfügbar (\(e))")
+                case .ready: self?.onLog?("info", tr("Fernsteuerung aktiv auf Port \(port)"))
+                case .failed(let e): self?.onLog?("error", tr("Fernsteuerung: Port \(port) nicht verfügbar (\(e))"))
                 default: break
                 }
             }
@@ -40,7 +40,7 @@ final class ApiServer {
             listener = l
             self.port = port
         } catch {
-            onLog?("error", "Fernsteuerung konnte nicht starten: \(error)")
+            onLog?("error", tr("Fernsteuerung konnte nicht starten: \(error)"))
         }
     }
 
@@ -98,13 +98,13 @@ final class ApiServer {
         let readOnly = ["status", "moves", ""].contains(first) || (["move", "debug"].contains(first) && method == "GET")
         if !readOnly {
             guard method == "POST" else {
-                return respond(c, 405, ["error": "Aktionen nur per POST"])
+                return respond(c, 405, ["error": tr("Aktionen nur per POST")])
             }
             if headers["origin"] != nil {
-                return respond(c, 403, ["error": "Anfragen aus Webbrowsern sind nicht erlaubt"])
+                return respond(c, 403, ["error": tr("Anfragen aus Webbrowsern sind nicht erlaubt")])
             }
         }
-        guard let handler else { return respond(c, 503, ["error": "nicht bereit"]) }
+        guard let handler else { return respond(c, 503, ["error": tr("nicht bereit")]) }
         Task {
             let (code, body) = await handler(method, path, query)
             self.respond(c, code, body)

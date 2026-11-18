@@ -8,6 +8,7 @@ struct GimbalControlApp: App {
     var body: some Scene {
         WindowGroup("schwenkwerk") {
             ContentView()
+                .id(model.language)   // Sprache gewechselt: Oberfläche neu aufbauen
                 .environmentObject(model)
                 .background(WindowAccessor { AppShell.shared.attach($0) })
                 .onAppear {
@@ -18,7 +19,7 @@ struct GimbalControlApp: App {
         // Feste Fenstergröße; nur das Protokoll macht das Fenster nach unten größer
         .windowResizability(.contentSize)
         .commands {
-            CommandMenu("Kamerafahrten") {
+            CommandMenu(tr("Kamerafahrten")) {
                 ForEach(Array(model.moves.enumerated()), id: \.element.id) { i, mv in
                     if i < 9 {
                         Button((mv.id == model.selectedMoveID ? "✓ " : "") + mv.name) { model.selectMove(mv.id, drive: true) }
@@ -28,18 +29,18 @@ struct GimbalControlApp: App {
                     }
                 }
                 Divider()
-                Button("Neue Kamerafahrt") { model.newMove() }
+                Button(tr("Neue Kamerafahrt")) { model.newMove() }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
             }
             CommandGroup(after: .appSettings) {
-                Button("Geräte neu verbinden …") { AppShell.shared.reconnectDevices() }
+                Button(tr("Geräte neu verbinden …")) { AppShell.shared.reconnectDevices() }
             }
-            CommandMenu("Fernsteuerung") {
-                Toggle("Fernsteuerung aktiv (HTTP, Port \(model.apiPort))", isOn: Binding(
+            CommandMenu(tr("Fernsteuerung")) {
+                Toggle(tr("Fernsteuerung aktiv (HTTP, Port \(model.apiPort))"), isOn: Binding(
                     get: { model.apiEnabled }, set: { model.apiEnabled = $0 }))
                 Divider()
                 ForEach(model.apiAddresses, id: \.self) { url in
-                    Button("Adresse kopieren: \(url)") {
+                    Button(tr("Adresse kopieren: \(url)")) {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(url, forType: .string)
                     }
@@ -47,7 +48,7 @@ struct GimbalControlApp: App {
             }
         }
         Settings {
-            SettingsView().environmentObject(model)
+            SettingsView().id(model.language).environmentObject(model)
         }
     }
 }
@@ -69,11 +70,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let m = model, m.canPark, !parking else { return .terminateNow }
             AppShell.shared.showWindow()
             let alert = NSAlert()
-            alert.messageText = "Vor dem Beenden parken?"
-            alert.informativeText = "Der Gimbal fährt zur Mitte und wird gesperrt, der Slider fährt in die Mitte (beide Schienen bündig). Beim nächsten Start übernimmt die App diese Position automatisch als Referenz – solange der Schlitten bis dahin nicht verschoben wird."
-            alert.addButton(withTitle: "Parken und beenden")
-            alert.addButton(withTitle: "Nur beenden")
-            alert.addButton(withTitle: "Abbrechen")
+            alert.messageText = tr("Vor dem Beenden parken?")
+            alert.informativeText = tr("Der Gimbal fährt zur Mitte und wird gesperrt, der Slider fährt in die Mitte (beide Schienen bündig). Beim nächsten Start übernimmt die App diese Position automatisch als Referenz – solange der Schlitten bis dahin nicht verschoben wird.")
+            alert.addButton(withTitle: tr("Parken und beenden"))
+            alert.addButton(withTitle: tr("Nur beenden"))
+            alert.addButton(withTitle: tr("Abbrechen"))
             let answer: NSApplication.ModalResponse
             switch AppShell.shared.debugQuitAnswer {   // nur Debug: Antwort vorgegeben
             case "park": answer = .alertFirstButtonReturn
@@ -153,23 +154,25 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 14) {
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 34, height: 34)
+                .help("schwenkwerk")
             Circle().fill(!m.connected ? Color.secondary.opacity(0.4) : (m.axes.contains("slide") ? Color.green : Color.orange))
                 .frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 1) {
-                Text(!m.connected ? "Nicht verbunden"
-                     : (m.axes.contains("slide") ? "Gimbal + Slider verbunden" : "Nur Gimbal verbunden")).font(.headline)
+                Text(!m.connected ? tr("Nicht verbunden")
+                     : (m.axes.contains("slide") ? tr("Gimbal + Slider verbunden") : tr("Nur Gimbal verbunden"))).font(.headline)
                 Group {
                     if !m.connected {
-                        Text(m.simulate ? "Simulation" : "Geräte werden gesucht oder sind aus")
+                        Text(m.simulate ? tr("Simulation") : tr("Geräte werden gesucht oder sind aus"))
                     } else if m.axes.contains("slide") {
-                        Text("Pan, Tilt und Slider steuerbar")
+                        Text(tr("Pan, Tilt und Slider steuerbar"))
                     } else {
-                        Text("Slider nicht gekoppelt – aus- und einschalten, dann neu verbinden").foregroundStyle(.orange)
+                        Text(tr("Slider nicht gekoppelt – aus- und einschalten, dann neu verbinden")).foregroundStyle(.orange)
                     }
                 }
                 .font(.caption).foregroundStyle(.secondary)
             }
-            .help(m.connected ? "\(m.deviceName) · Verbund \(m.layout) (\(m.layoutDescription)) – Details unter Einstellungen → Übersicht" : "")
+            .help(m.connected ? tr("\(m.deviceName) · Verbund \(m.layout) (\(m.layoutDescription)) – Details unter Einstellungen → Übersicht") : "")
             if let label = m.busyLabel, m.busy {
                 HStack(spacing: 6) { ProgressView().controlSize(.small); Text(label).font(.callout) }
             }
@@ -178,14 +181,14 @@ struct TopBar: View {
                 Label(err, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange).font(.caption).lineLimit(2).frame(maxWidth: 320, alignment: .trailing)
             }
-            Button(m.connected ? "Trennen" : "Verbinden …") {
+            Button(m.connected ? tr("Trennen") : tr("Verbinden …")) {
                 if m.connected { m.disconnect() } else { m.showConnect = true }
             }
             Button(action: m.stop) {
-                Label("STOP", systemImage: "stop.fill").font(.headline).frame(minWidth: 80)
+                Label(tr("STOP"), systemImage: "stop.fill").font(.headline).frame(minWidth: 80)
             }
             .buttonStyle(.borderedProminent).tint(.red).controlSize(.large)
-            .help("Stoppt alle Bewegungen (Leertaste oder Esc)")
+            .help(tr("Stoppt alle Bewegungen (Leertaste oder Esc)"))
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -196,25 +199,25 @@ struct GimbalBadge: View {
     var body: some View {
         if let c = m.gimbalConnected {
             if !c {
-                Label("Gimbal antwortet nicht", systemImage: "xmark.circle").foregroundStyle(.red).font(.callout)
+                Label(tr("Gimbal antwortet nicht"), systemImage: "xmark.circle").foregroundStyle(.red).font(.callout)
             } else if m.gimbalLocked == true {
                 Button { m.unlockGimbal() } label: {
-                    Label("Gimbal gesperrt", systemImage: "lock.fill").foregroundStyle(.orange).font(.callout)
+                    Label(tr("Gimbal gesperrt"), systemImage: "lock.fill").foregroundStyle(.orange).font(.callout)
                 }
                 .buttonStyle(.borderless)
                 .disabled(m.busy)
-                .help("Das Gimbal Module meldet seine Sperre (es sperrt sich nach 3 Minuten ohne Fahrt selbst und dreht dabei in die Lock-Position). Klicken zum Entsperren – vor jeder Fahrt entsperrt die App ohnehin selbst.")
+                .help(tr("Das Gimbal Module meldet seine Sperre (es sperrt sich nach 3 Minuten ohne Fahrt selbst und dreht dabei in die Lock-Position). Klicken zum Entsperren – vor jeder Fahrt entsperrt die App ohnehin selbst."))
             } else {
                 Button { m.lockGimbal() } label: {
-                    Label(m.holding ? "Position wird gehalten" : "Gimbal bereit",
+                    Label(m.holding ? tr("Position wird gehalten") : tr("Gimbal bereit"),
                           systemImage: m.holding ? "pause.circle" : "lock.open")
                         .foregroundStyle(.green).font(.callout)
                 }
                 .buttonStyle(.borderless)
                 .disabled(m.busy)
                 .help(m.holding
-                      ? "Halte-Modus: Alle 90 s macht das Gerät eine winzige Slider-Fahrt (Bruchteile eines Millimeters) und kehrt zurück, damit das Gimbal Module nicht nach 3 Minuten selbst sperrt. Klicken, um den Gimbal zu sperren."
-                      : "Klicken, um den Gimbal zu sperren. Im Stillstand hält die App die Position, damit der Gimbal nicht von selbst sperrt.")
+                      ? tr("Halte-Modus: Alle 90 s macht das Gerät eine winzige Slider-Fahrt (Bruchteile eines Millimeters) und kehrt zurück, damit das Gimbal Module nicht nach 3 Minuten selbst sperrt. Klicken, um den Gimbal zu sperren.")
+                      : tr("Klicken, um den Gimbal zu sperren. Im Stillstand hält die App die Position, damit der Gimbal nicht von selbst sperrt."))
             }
         }
     }
@@ -227,27 +230,27 @@ struct ManualPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Manuelle Steuerung").font(.title3.bold())
+            Text(tr("Manuelle Steuerung")).font(.title3.bold())
 
             // ---------- Gimbal ----------
-            SectionBox(title: "Gimbal", symbol: "camera.aperture", tint: .blue) {
+            SectionBox(title: tr("Gimbal"), symbol: "camera.aperture", tint: .blue) {
                 HStack(spacing: 10) {
                     if m.connected {
                         if let b = m.battery {
                             Label("\(Int(b)) %", systemImage: batterySymbol(b)).font(.callout)
-                                .help("Akkustand des Gimbal Module")
+                                .help(tr("Akkustand des Gimbal Module"))
                         }
                         Spacer(minLength: 4)
                         GimbalBadge()
                     } else {
-                        Text("Nicht verbunden").font(.callout).foregroundStyle(.secondary)
+                        Text(tr("Nicht verbunden")).font(.callout).foregroundStyle(.secondary)
                         Spacer()
                     }
                 }
             } content: {
                 HStack(spacing: 10) {
-                    Readout(title: "Pan", value: m.pan, unit: "°")
-                    Readout(title: "Tilt", value: m.tilt, unit: "°")
+                    Readout(title: tr("Pan"), value: m.pan, unit: "°")
+                    Readout(title: tr("Tilt"), value: m.tilt, unit: "°")
                 }
                 VStack(spacing: 6) {
                     JogButton(axis: .tilt, dir: 1, symbol: "arrow.up")
@@ -259,24 +262,24 @@ struct ManualPanel: View {
                     JogButton(axis: .tilt, dir: -1, symbol: "arrow.down")
                 }.frame(maxWidth: .infinity)
                 HStack {
-                    Button { m.recenter() } label: { Label("Gimbal geradeaus", systemImage: "scope") }
-                        .help("Dreht den Gimbal in seine Mitte (geradeaus), wie die Recenter-Funktion am DJI")
+                    Button { m.recenter() } label: { Label(tr("Gimbal geradeaus"), systemImage: "scope") }
+                        .help(tr("Dreht den Gimbal in seine Mitte (geradeaus), wie die Recenter-Funktion am DJI"))
                     Spacer()
-                    Button { m.showReferenceWizard = true } label: { Label("Mitte neu messen …", systemImage: "ruler") }
-                        .help("Gimbal-Mitte und Slider-Mitte (Schienen bündig) neu als Bezugspunkte messen – nur nötig, wenn ohne Parken ausgeschaltet oder der Schlitten von Hand verschoben wurde")
+                    Button { m.showReferenceWizard = true } label: { Label(tr("Mitte neu messen …"), systemImage: "ruler") }
+                        .help(tr("Gimbal-Mitte und Slider-Mitte (Schienen bündig) neu als Bezugspunkte messen – nur nötig, wenn ohne Parken ausgeschaltet oder der Schlitten von Hand verschoben wurde"))
                 }
                 .disabled(!m.connected || m.busy)
             }
 
             // ---------- Slider ----------
-            SectionBox(title: "Slider", symbol: "slider.horizontal.below.rectangle", tint: .green) {
+            SectionBox(title: tr("Slider"), symbol: "slider.horizontal.below.rectangle", tint: .green) {
                 HStack {
                     Spacer()
                     if let off = m.slideFromCenter {
-                        Text(abs(off) < 0.3 ? "in der Mitte" : String(format: "%+.1f cm von der Mitte", off))
+                        Text(abs(off) < 0.3 ? tr("in der Mitte") : String(format: tr("%+.1f cm von der Mitte"), off))
                             .font(.callout.monospacedDigit()).foregroundStyle(abs(off) < 0.3 ? .green : .secondary)
                     } else {
-                        Text("Mitte unbekannt").font(.callout).foregroundStyle(.orange)
+                        Text(tr("Mitte unbekannt")).font(.callout).foregroundStyle(.orange)
                     }
                 }
             } content: {
@@ -287,33 +290,33 @@ struct ManualPanel: View {
                         .contentShape(Rectangle())
                         .onTapGesture { m.driveSliderToCenter() }
                         .help(m.reference == nil
-                              ? "Mitte unbekannt: Slider so fahren, dass beide Schienen bündig stehen, dann „Mitte hier setzen“."
-                              : "Klicken: Slider fährt in die Mitte (beide Schienen bündig).")
+                              ? tr("Mitte unbekannt: Slider so fahren, dass beide Schienen bündig stehen, dann „Mitte hier setzen“.")
+                              : tr("Klicken: Slider fährt in die Mitte (beide Schienen bündig)."))
                     JogButton(axis: .slide, dir: 1, symbol: "arrow.right.to.line")
                 }
                 HStack {
                     Text("Position: " + (m.slide.map { String(format: "%.1f cm", $0) } ?? "–"))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Mitte hier setzen") { m.setCenterHere() }
+                    Button(tr("Mitte hier setzen")) { m.setCenterHere() }
                         .disabled(!m.connected || m.busy)
-                        .help("Die beiden Schienen stehen genau bündig: aktuelle Slider-Position als Mitte übernehmen. Ohne bekannte Gimbal-Mitte wird der Gimbal zuerst zentriert.")
+                        .help(tr("Die beiden Schienen stehen genau bündig: aktuelle Slider-Position als Mitte übernehmen. Ohne bekannte Gimbal-Mitte wird der Gimbal zuerst zentriert."))
                 }
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Joystick-Geschwindigkeit: \(Int(m.jogSpeed * 100)) %").font(.callout)
+                Text(tr("Joystick-Geschwindigkeit: \(Int(m.jogSpeed * 100)) %")).font(.callout)
                 Slider(value: $m.jogSpeed, in: 0.05...1.0)
-                Text("Tastatur: ←/→ Pan · ↑/↓ Tilt · A/D Slider · Leertaste/Esc Stop")
+                Text(tr("Tastatur: ←/→ Pan · ↑/↓ Tilt · A/D Slider · Leertaste/Esc Stop"))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
             if m.hasFocusMotor {
-                GroupBox("Fokusmotor") {
+                GroupBox(tr("Fokusmotor")) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Vor dem Speichern von Keyframes einmal einrichten. Das Objektiv dreht dabei 10–25 s von Ende zu Ende.")
+                        Text(tr("Vor dem Speichern von Keyframes einmal einrichten. Das Objektiv dreht dabei 10–25 s von Ende zu Ende."))
                             .font(.caption).foregroundStyle(.secondary)
-                        Button("Fokusmotor einrichten") { m.focusSetup() }.disabled(m.busy)
+                        Button(tr("Fokusmotor einrichten")) { m.focusSetup() }.disabled(m.busy)
                     }
                 }
             }
@@ -397,7 +400,7 @@ struct JogButton: View {
                 },
                 onRelease: { m.setJog(axis, 0) }
             ))
-            .help("Gedrückt halten zum Fahren")
+            .help(tr("Gedrückt halten zum Fahren"))
     }
 }
 
@@ -440,36 +443,36 @@ struct KeyframePanel: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "film.stack").foregroundStyle(.secondary)
-                Picker("Kamerafahrt", selection: Binding(
+                Picker(tr("Kamerafahrt"), selection: Binding(
                     get: { m.selectedMoveID ?? UUID() },
                     set: { m.selectMove($0, drive: true) })) {
                     ForEach(m.moves) { mv in Text(mv.name).tag(mv.id) }
                 }
                 .labelsHidden()
                 .frame(maxWidth: 260)
-                .help("Auswahl lädt die Kamerafahrt aufs Gerät und fährt ihren ersten Keyframe an")
+                .help(tr("Auswahl lädt die Kamerafahrt aufs Gerät und fährt ihren ersten Keyframe an"))
                 if m.connected, !m.keyframes.isEmpty, m.selectedIsOnDevice {
-                    Label("auf dem Gerät", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
+                    Label(tr("auf dem Gerät"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
                 }
                 Spacer()
-                Button { m.newMove() } label: { Label("Neu", systemImage: "plus") }
+                Button { m.newMove() } label: { Label(tr("Neu"), systemImage: "plus") }
                     .disabled(m.busy)
                 Button {
                     renameText.v = m.selectedMove?.name ?? ""
                     renameSheet.v = true
-                } label: { Label("Umbenennen", systemImage: "pencil") }
+                } label: { Label(tr("Umbenennen"), systemImage: "pencil") }
                     .disabled(m.selectedMove == nil)
-                Button(role: .destructive) { confirmDeleteMove.v = true } label: { Label("Löschen", systemImage: "trash") }
+                Button(role: .destructive) { confirmDeleteMove.v = true } label: { Label(tr("Löschen"), systemImage: "trash") }
                     .disabled(m.selectedMove == nil || m.busy)
             }
             Divider()
             HStack {
-                Text("Keyframes").font(.title3.bold())
+                Text(tr("Keyframes")).font(.title3.bold())
                 Text("\(m.keyframes.count)/\(RigModel.maxKeyframes)").foregroundStyle(.secondary)
                 Spacer()
                 Button {
                     m.addKeyframe()
-                } label: { Label("Aktuelle Position als Keyframe", systemImage: "plus.circle.fill") }
+                } label: { Label(tr("Aktuelle Position als Keyframe"), systemImage: "plus.circle.fill") }
                 .buttonStyle(.borderedProminent)
                 .disabled(!m.canAddKeyframe)
                 .keyboardShortcut("k", modifiers: [.command])
@@ -477,9 +480,9 @@ struct KeyframePanel: View {
 
             if m.connected && m.reference == nil {
                 HStack(alignment: .center, spacing: 10) {
-                    Label("Mitte unbekannt. Slider so fahren, dass beide Schienen bündig stehen, dann „Mitte hier setzen“ (links bei Slider). Nötig, damit Keyframes nach dem Ausschalten wieder genau angefahren werden.",
+                    Label(tr("Mitte unbekannt. Slider so fahren, dass beide Schienen bündig stehen, dann „Mitte hier setzen“ (links bei Slider). Nötig, damit Keyframes nach dem Ausschalten wieder genau angefahren werden."),
                           systemImage: "scope").font(.caption).foregroundStyle(.blue)
-                    Button("Mitte messen …") { m.showReferenceWizard = true }
+                    Button(tr("Mitte messen …")) { m.showReferenceWizard = true }
                         .disabled(m.busy)
                 }
             }
@@ -487,15 +490,15 @@ struct KeyframePanel: View {
             if !m.missingOnDevice.isEmpty {
                 HStack(alignment: .center, spacing: 10) {
                     if m.allHaveReference {
-                        Label("Diese Kamerafahrt ist nicht auf dem Gerät. Laden fährt alle Keyframes einmal an, speichert sie und endet bei Keyframe 1.",
+                        Label(tr("Diese Kamerafahrt ist nicht auf dem Gerät. Laden fährt alle Keyframes einmal an, speichert sie und endet bei Keyframe 1."),
                               systemImage: "arrow.down.circle").font(.caption).foregroundStyle(.orange)
-                        Button("Laden") { m.loadSelectedMove(thenPlay: false) }
+                        Button(tr("Laden")) { m.loadSelectedMove(thenPlay: false) }
                             .buttonStyle(.borderedProminent).tint(.orange)
                             .disabled(!m.canRestore)
                     } else {
-                        Label("Keyframe \(m.missingOnDevice.map { String($0 + 1) }.joined(separator: ", ")) fehlt auf dem Gerät. Diese Keyframes wurden ohne Referenz gesetzt.",
+                        Label(tr("Keyframe \(m.missingOnDevice.map { String($0 + 1) }.joined(separator: ", ")) fehlt auf dem Gerät. Diese Keyframes wurden ohne Referenz gesetzt."),
                               systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
-                        Button("Wiederherstellen …") { m.showRestoreSheet = true }
+                        Button(tr("Wiederherstellen …")) { m.showRestoreSheet = true }
                             .buttonStyle(.borderedProminent).tint(.orange)
                             .disabled(!m.canRestore)
                     }
@@ -505,8 +508,8 @@ struct KeyframePanel: View {
             if m.keyframes.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "point.3.connected.trianglepath.dotted").font(.largeTitle).foregroundStyle(.secondary)
-                    Text("Noch keine Keyframes").font(.headline)
-                    Text("Gimbal und Slider an die Startposition fahren und „Aktuelle Position als Keyframe“ klicken (⌘K). Dann die nächste Position anfahren und wieder speichern. Keyframe 1 = Anfang, letzter = Ende.")
+                    Text(tr("Noch keine Keyframes")).font(.headline)
+                    Text(tr("Gimbal und Slider an die Startposition fahren und „Aktuelle Position als Keyframe“ klicken (⌘K). Dann die nächste Position anfahren und wieder speichern. Keyframe 1 = Anfang, letzter = Ende."))
                         .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
                 }.frame(maxWidth: .infinity, minHeight: 180)
             } else {
@@ -514,45 +517,45 @@ struct KeyframePanel: View {
                     TableColumn("#") { kf in
                         HStack(spacing: 4) {
                             Text("\(kf.slot + 1)").bold()
-                            if kf.slot == 0 { Text("Start").font(.caption2).foregroundStyle(.green) }
-                            if kf.slot == m.keyframes.count - 1 && kf.slot > 0 { Text("Ende").font(.caption2).foregroundStyle(.red) }
+                            if kf.slot == 0 { Text(tr("Start")).font(.caption2).foregroundStyle(.green) }
+                            if kf.slot == m.keyframes.count - 1 && kf.slot > 0 { Text(tr("Ende")).font(.caption2).foregroundStyle(.red) }
                         }
                     }.width(70)
-                    TableColumn("Pan") { kf in Text(fmt(kf.pan, "°")).monospacedDigit() }.width(70)
-                    TableColumn("Tilt") { kf in Text(fmt(kf.tilt, "°")).monospacedDigit() }.width(70)
-                    TableColumn("Slider") { kf in Text(fmt(kf.slide, " cm")).monospacedDigit() }.width(80)
+                    TableColumn(tr("Pan")) { kf in Text(fmt(kf.pan, "°")).monospacedDigit() }.width(70)
+                    TableColumn(tr("Tilt")) { kf in Text(fmt(kf.tilt, "°")).monospacedDigit() }.width(70)
+                    TableColumn(tr("Slider")) { kf in Text(fmt(kf.slide, " cm")).monospacedDigit() }.width(80)
                     TableColumn("") { kf in
                         HStack(spacing: 6) {
                             if m.connected && !m.storedSlots.contains(kf.slot) {
-                                Image(systemName: "exclamationmark.icloud").foregroundStyle(.orange).help("Nicht auf dem Gerät gespeichert")
+                                Image(systemName: "exclamationmark.icloud").foregroundStyle(.orange).help(tr("Nicht auf dem Gerät gespeichert"))
                             }
                             if let w = m.closenessWarning(for: kf) {
                                 Image(systemName: "exclamationmark.triangle").foregroundStyle(.yellow).help(w)
                             }
-                            Button("Anfahren") { m.goTo(kf) }
+                            Button(tr("Anfahren")) { m.goTo(kf) }
                                 .disabled(!m.connected || m.busy || !m.storedSlots.contains(kf.slot))
-                            Button("Neu setzen") { m.rerecord(kf) }
+                            Button(tr("Neu setzen")) { m.rerecord(kf) }
                                 .disabled(!m.connected || m.busy)
-                                .help("Speichert die aktuelle Position in diesem Keyframe")
+                                .help(tr("Speichert die aktuelle Position in diesem Keyframe"))
                             Spacer(minLength: 4)
                             Button { m.moveKeyframe(kf, by: -1) } label: { Image(systemName: "chevron.up") }
                                 .buttonStyle(.borderless)
                                 .disabled(m.busy || kf.slot == 0)
-                                .help("Nach oben (früher in der Fahrt)")
+                                .help(tr("Nach oben (früher in der Fahrt)"))
                             Button { m.moveKeyframe(kf, by: 1) } label: { Image(systemName: "chevron.down") }
                                 .buttonStyle(.borderless)
                                 .disabled(m.busy || kf.slot == m.keyframes.count - 1)
-                                .help("Nach unten (später in der Fahrt)")
+                                .help(tr("Nach unten (später in der Fahrt)"))
                             Button(role: .destructive) { m.deleteKeyframe(kf) } label: { Image(systemName: "trash") }
                                 .buttonStyle(.borderless)
                                 .disabled(m.busy)
-                                .help("Diesen Keyframe löschen")
+                                .help(tr("Diesen Keyframe löschen"))
                         }
                     }
                 }
                 .frame(minHeight: 120)
                 HStack {
-                    Button("Alle löschen", role: .destructive) { confirm.v = true }
+                    Button(tr("Alle löschen"), role: .destructive) { confirm.v = true }
                         .disabled(m.keyframes.isEmpty || m.busy)
                     Spacer()
                 }
@@ -561,16 +564,16 @@ struct KeyframePanel: View {
         .sheet(isPresented: $m.showRestoreSheet) { RestoreSheet(isPresented: $m.showRestoreSheet).environmentObject(m) }
         .sheet(isPresented: $renameSheet.v) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Kamerafahrt umbenennen").font(.headline)
-                TextField("Name", text: $renameText.v).textFieldStyle(.roundedBorder).frame(width: 320)
+                Text(tr("Kamerafahrt umbenennen")).font(.headline)
+                TextField(tr("Name"), text: $renameText.v).textFieldStyle(.roundedBorder).frame(width: 320)
                     .onSubmit {
                         if let id = m.selectedMoveID { m.renameMove(id, to: renameText.v) }
                         renameSheet.v = false
                     }
                 HStack {
                     Spacer()
-                    Button("Abbrechen") { renameSheet.v = false }
-                    Button("Umbenennen") {
+                    Button(tr("Abbrechen")) { renameSheet.v = false }
+                    Button(tr("Umbenennen")) {
                         if let id = m.selectedMoveID { m.renameMove(id, to: renameText.v) }
                         renameSheet.v = false
                     }
@@ -579,15 +582,15 @@ struct KeyframePanel: View {
                 }
             }.padding(20)
         }
-        .confirmationDialog("Kamerafahrt „\(m.selectedMove?.name ?? "")“ löschen?", isPresented: $confirmDeleteMove.v) {
-            Button("Löschen", role: .destructive) { if let id = m.selectedMoveID { m.deleteMove(id) } }
+        .confirmationDialog(tr("Kamerafahrt „\(m.selectedMove?.name ?? "")“ löschen?"), isPresented: $confirmDeleteMove.v) {
+            Button(tr("Löschen"), role: .destructive) { if let id = m.selectedMoveID { m.deleteMove(id) } }
         } message: {
-            Text("Die Kamerafahrt und ihre Keyframes werden gelöscht. Die Anlage bewegt sich dabei nicht.")
+            Text(tr("Die Kamerafahrt und ihre Keyframes werden gelöscht. Die Anlage bewegt sich dabei nicht."))
         }
-        .confirmationDialog("Alle Keyframes löschen?", isPresented: $confirm.v) {
-            Button("Alle löschen", role: .destructive) { m.deleteAll() }
+        .confirmationDialog(tr("Alle Keyframes löschen?"), isPresented: $confirm.v) {
+            Button(tr("Alle löschen"), role: .destructive) { m.deleteAll() }
         } message: {
-            Text("Löscht die Keyframes in der App und alle gespeicherten Posen auf dem Gerät.")
+            Text(tr("Löscht die Keyframes in der App und alle gespeicherten Posen auf dem Gerät."))
         }
     }
 
@@ -603,8 +606,8 @@ struct ReferenceWizard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Referenz messen").font(.title2.bold())
-            Text("Die Referenz besteht aus zwei festen Punkten. Von dort aus lassen sich die Keyframes auch nach dem Ausschalten wieder genau anfahren.")
+            Text(tr("Referenz messen")).font(.title2.bold())
+            Text(tr("Die Referenz besteht aus zwei festen Punkten. Von dort aus lassen sich die Keyframes auch nach dem Ausschalten wieder genau anfahren."))
                 .font(.callout)
 
             // Schritt 1
@@ -612,15 +615,15 @@ struct ReferenceWizard: View {
                 HStack(alignment: .top, spacing: 12) {
                     stepBadge(1, done: m.pendingPanRef != nil)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Gimbal zentrieren").font(.headline)
-                        Text("Der Gimbal dreht zur Mitte (Pan geradeaus, Tilt waagerecht). Der Slider bewegt sich nicht.")
+                        Text(tr("Gimbal zentrieren")).font(.headline)
+                        Text(tr("Der Gimbal dreht zur Mitte (Pan geradeaus, Tilt waagerecht). Der Slider bewegt sich nicht."))
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         if let p = m.pendingPanRef {
-                            Label(String(format: "Mitte gemessen bei Pan %.1f°", p), systemImage: "checkmark.circle.fill")
+                            Label(String(format: tr("Mitte gemessen bei Pan %.1f°"), p), systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.green).font(.callout)
                         } else {
-                            Button("Gimbal zentrieren") { m.referenceCenter() }
+                            Button(tr("Gimbal zentrieren")) { m.referenceCenter() }
                                 .buttonStyle(.borderedProminent)
                                 .disabled(!m.connected || m.busy)
                         }
@@ -634,8 +637,8 @@ struct ReferenceWizard: View {
                 HStack(alignment: .top, spacing: 12) {
                     stepBadge(2, done: m.reference != nil && m.pendingPanRef == m.reference?.pan)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Slider in die Mitte fahren").font(.headline)
-                        Text("Mit den Pfeilen (oder A/D) den Slider so fahren, dass die beiden Schienen genau bündig übereinander stehen. Für die letzten Millimeter die Geschwindigkeit klein stellen.")
+                        Text(tr("Slider in die Mitte fahren")).font(.headline)
+                        Text(tr("Mit den Pfeilen (oder A/D) den Slider so fahren, dass die beiden Schienen genau bündig übereinander stehen. Für die letzten Millimeter die Geschwindigkeit klein stellen."))
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {
@@ -643,15 +646,15 @@ struct ReferenceWizard: View {
                             VStack {
                                 Text(m.slide.map { String(format: "%.1f cm", $0) } ?? "–")
                                     .font(.system(.title3, design: .monospaced))
-                                Text("Slider").font(.caption2).foregroundStyle(.secondary)
+                                Text(tr("Slider")).font(.caption2).foregroundStyle(.secondary)
                             }.frame(width: 110)
                             JogButton(axis: .slide, dir: 1, symbol: "arrow.right")
                         }
                         HStack {
-                            Text("Tempo \(Int(m.jogSpeed * 100)) %").font(.caption).frame(width: 70, alignment: .leading)
+                            Text(tr("Tempo \(Int(m.jogSpeed * 100)) %")).font(.caption).frame(width: 70, alignment: .leading)
                             Slider(value: $m.jogSpeed, in: 0.03...0.6)
                         }.frame(width: 320)
-                        Button("Schienen stehen bündig – Mitte übernehmen") { m.referenceMark() }
+                        Button(tr("Schienen stehen bündig – Mitte übernehmen")) { m.referenceMark() }
                             .buttonStyle(.borderedProminent)
                             .disabled(m.pendingPanRef == nil || !m.connected || m.busy)
                     }
@@ -661,16 +664,16 @@ struct ReferenceWizard: View {
             .opacity(m.pendingPanRef == nil ? 0.5 : 1)
 
             if let r = m.reference, m.pendingPanRef == r.pan {
-                Label(String(format: "Referenz gespeichert: Gimbal-Mitte bei Pan %.1f°, Slider-Mitte bei %.1f cm", r.pan, r.slide),
+                Label(String(format: tr("Referenz gespeichert: Gimbal-Mitte bei Pan %.1f°, Slider-Mitte bei %.1f cm"), r.pan, r.slide),
                       systemImage: "checkmark.seal.fill").foregroundStyle(.green)
             }
 
-            Label("Die Mitte ist erreicht, wenn beide Schienen genau übereinander stehen. STOP: Leertaste/Esc.",
+            Label(tr("Die Mitte ist erreicht, wenn beide Schienen genau übereinander stehen. STOP: Leertaste/Esc."),
                   systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
 
             HStack {
                 Spacer()
-                Button(m.reference != nil && m.pendingPanRef == m.reference?.pan ? "Fertig" : "Abbrechen") {
+                Button(m.reference != nil && m.pendingPanRef == m.reference?.pan ? tr("Fertig") : tr("Abbrechen")) {
                     m.releaseAllJog()
                     m.showReferenceWizard = false
                 }
@@ -704,69 +707,69 @@ struct RestoreSheet: View {
     var body: some View {
         let travel = m.restoreTravel(useReference: mode.v == .firstKeyframe)
         VStack(alignment: .leading, spacing: 14) {
-            Text("Keyframes wiederherstellen").font(.title2.bold())
-            Text("Die App fährt alle \(m.keyframes.count) Keyframes nacheinander langsam per Joystick an und speichert sie dort wieder auf dem Gerät. Danach funktionieren Play und Loop wie vorher.")
+            Text(tr("Keyframes wiederherstellen")).font(.title2.bold())
+            Text(tr("Die App fährt alle \(m.keyframes.count) Keyframes nacheinander langsam per Joystick an und speichert sie dort wieder auf dem Gerät. Danach funktionieren Play und Loop wie vorher."))
                 .font(.callout)
 
-            Picker("Bezug", selection: $mode.v) {
+            Picker(tr("Bezug"), selection: $mode.v) {
                 if m.allHaveReference {
-                    Text("Mit Referenz (empfohlen)").tag(RigModel.RestoreMode.reference)
+                    Text(tr("Mit Referenz (empfohlen)")).tag(RigModel.RestoreMode.reference)
                 }
-                Text("Keyframe 1 als Bezug").tag(RigModel.RestoreMode.firstKeyframe)
-                Text("Absolut wie gespeichert").tag(RigModel.RestoreMode.absolute)
+                Text(tr("Keyframe 1 als Bezug")).tag(RigModel.RestoreMode.firstKeyframe)
+                Text(tr("Absolut wie gespeichert")).tag(RigModel.RestoreMode.absolute)
             }.pickerStyle(.radioGroup)
 
             if mode.v == .reference {
-                Text("Von Gimbal-Mitte und Slider-Mitte aus werden alle Keyframes genau so angefahren, wie sie gesetzt wurden – egal wo Slider und Gimbal gerade stehen.")
+                Text(tr("Von Gimbal-Mitte und Slider-Mitte aus werden alle Keyframes genau so angefahren, wie sie gesetzt wurden – egal wo Slider und Gimbal gerade stehen."))
                     .font(.caption).foregroundStyle(.secondary)
                 if let r = m.reference {
-                    Label(String(format: "Referenz dieser Sitzung: Gimbal-Mitte bei Pan %.1f°, Slider-Mitte bei %.1f cm", r.pan, r.slide),
+                    Label(String(format: tr("Referenz dieser Sitzung: Gimbal-Mitte bei Pan %.1f°, Slider-Mitte bei %.1f cm"), r.pan, r.slide),
                           systemImage: "checkmark.circle.fill").font(.callout).foregroundStyle(.green)
                 } else {
                     HStack {
-                        Label("Zuerst in dieser Sitzung die Referenz messen.", systemImage: "scope")
+                        Label(tr("Zuerst in dieser Sitzung die Referenz messen."), systemImage: "scope")
                             .font(.callout).foregroundStyle(.orange)
-                        Button("Mitte messen …") {
+                        Button(tr("Mitte messen …")) {
                             isPresented = false
                             m.showReferenceWizard = true
                         }
                     }
                 }
             } else if mode.v == .firstKeyframe {
-                Text("Fahre die Kamera vorher mit dem Joystick so hin, dass sie ungefähr das Bild von Keyframe 1 zeigt. Alle Pan-Werte werden dann relativ dazu umgerechnet – der Pan-Nullpunkt des Gimbals kann sich nach dem Einschalten verschoben haben. Tilt (Horizont) und Slider bleiben absolut.")
+                Text(tr("Fahre die Kamera vorher mit dem Joystick so hin, dass sie ungefähr das Bild von Keyframe 1 zeigt. Alle Pan-Werte werden dann relativ dazu umgerechnet – der Pan-Nullpunkt des Gimbals kann sich nach dem Einschalten verschoben haben. Tilt (Horizont) und Slider bleiben absolut."))
                     .font(.caption).foregroundStyle(.secondary)
                 if let off = m.referencePanOffset {
-                    Text(String(format: "Pan-Versatz: %+.1f°", off)).font(.callout.monospacedDigit())
+                    Text(String(format: tr("Pan-Versatz: %+.1f°"), off)).font(.callout.monospacedDigit())
                 }
             } else {
-                Text("Nutzt die Werte genau so, wie sie gespeichert sind. Nur sinnvoll, wenn die Geräte seit dem Speichern nicht aus waren.")
+                Text(tr("Nutzt die Werte genau so, wie sie gespeichert sind. Nur sinnvoll, wenn die Geräte seit dem Speichern nicht aus waren."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             if !m.allHaveReference {
-                Text("„Mit Referenz“ ist für diese Keyframes nicht verfügbar, weil sie ohne Referenz gesetzt wurden. Nach dem Wiederherstellen einmal „Mitte neu messen …“ ausführen, dann klappt es beim nächsten Mal.")
+                Text(tr("„Mit Referenz“ ist für diese Keyframes nicht verfügbar, weil sie ohne Referenz gesetzt wurden. Nach dem Wiederherstellen einmal „Mitte neu messen …“ ausführen, dann klappt es beim nächsten Mal."))
                     .font(.caption).foregroundStyle(.orange)
             }
 
             if mode.v != .reference {
-            GroupBox("Bewegung") {
+            GroupBox(tr("Bewegung")) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(String(format: "Größte Strecke je Keyframe: Pan %.0f°, Tilt %.0f°, Slider %.0f cm", travel.pan, travel.tilt, travel.slide))
-                    Text("Geschwindigkeit: max. \(Int(min(0.4, max(0.1, m.jogSpeed)) * 100)) % (Joystick-Regler), wird zum Ziel hin langsamer.")
+                    Text(String(format: tr("Größte Strecke je Keyframe: Pan %.0f°, Tilt %.0f°, Slider %.0f cm"), travel.pan, travel.tilt, travel.slide))
+                    Text(tr("Geschwindigkeit: max. \(Int(min(0.4, max(0.1, m.jogSpeed)) * 100)) % (Joystick-Regler), wird zum Ziel hin langsamer."))
                     if travel.pan > 180 {
-                        Label("Pan dreht mehr als eine halbe Umdrehung – Kabel und Bezug prüfen.", systemImage: "exclamationmark.triangle")
+                        Label(tr("Pan dreht mehr als eine halbe Umdrehung – Kabel und Bezug prüfen."), systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.orange)
                     }
                 }.font(.callout).frame(maxWidth: .infinity, alignment: .leading)
             }
             }
 
-            Label("Fahrweg frei halten. STOP (Leertaste/Esc) bricht jederzeit ab.", systemImage: "hand.raised")
+            Label(tr("Fahrweg frei halten. STOP (Leertaste/Esc) bricht jederzeit ab."), systemImage: "hand.raised")
                 .font(.callout)
 
             HStack {
-                Button("Abbrechen") { isPresented = false }
+                Button(tr("Abbrechen")) { isPresented = false }
                 Spacer()
-                Button("Wiederherstellen starten") {
+                Button(tr("Wiederherstellen starten")) {
                     m.restoreKeyframes(mode: mode.v)
                     isPresented = false
                 }
@@ -790,23 +793,23 @@ struct PlaybackPanel: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Button { m.play() } label: {
-                    Label("Play", systemImage: "play.fill").font(.title3).frame(minWidth: 110, minHeight: 34)
+                    Label(tr("Play"), systemImage: "play.fill").font(.title3).frame(minWidth: 110, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent).tint(.green)
                 .disabled(!m.canPlayOrLoad)
                 .keyboardShortcut(.return, modifiers: [.command])
-                .help("Fährt alle Keyframes ab: vom Anfang zum Ende, steht die Anlage am Ende, zurück zum Anfang (⌘↩)")
+                .help(tr("Fährt alle Keyframes ab: vom Anfang zum Ende, steht die Anlage am Ende, zurück zum Anfang (⌘↩)"))
 
                 Button { m.looping ? m.stop() : m.startLoop() } label: {
-                    Label(m.looping ? "Loop beenden" : "Loop", systemImage: "repeat")
+                    Label(m.looping ? tr("Loop beenden") : tr("Loop"), systemImage: "repeat")
                         .font(.title3).frame(minWidth: 130, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent).tint(m.looping ? .orange : .blue)
                 .disabled(m.looping ? false : !m.canPlay)
-                .help("Endlos, bis STOP – hin und zurück oder im Kreis (Auswahl „Loop“ rechts)")
+                .help(tr("Endlos, bis STOP – hin und zurück oder im Kreis (Auswahl „Loop“ rechts)"))
 
                 Button { m.stop() } label: {
-                    Label("Stop", systemImage: "stop.fill").font(.title3).frame(minWidth: 90, minHeight: 34)
+                    Label(tr("Stop"), systemImage: "stop.fill").font(.title3).frame(minWidth: 90, minHeight: 34)
                 }
                 .buttonStyle(.bordered)
 
@@ -817,35 +820,35 @@ struct PlaybackPanel: View {
             }
 
             HStack(alignment: .top, spacing: 24) {
-                RangeSlider(title: "Tempo", value: $m.playSpeed, range: 0.02...1.0,
-                            valueText: "\(Int((m.playSpeed * 100).rounded())) % der Höchstgeschwindigkeit",
-                            left: "langsam", right: "schnell",
-                            help: "Höchstgeschwindigkeit der Fahrt. Das Gerät überträgt den Wert stufenlos (feiner als die 1–10 am Display). Kurze Fahrten erreichen das eingestellte Tempo oft nicht.")
-                RangeSlider(title: "Anfahren & Abbremsen", value: $m.playAccel, range: 0.0...1.0,
+                RangeSlider(title: tr("Tempo"), value: $m.playSpeed, range: 0.02...1.0,
+                            valueText: tr("\(Int((m.playSpeed * 100).rounded())) % der Höchstgeschwindigkeit"),
+                            left: tr("langsam"), right: tr("schnell"),
+                            help: tr("Höchstgeschwindigkeit der Fahrt. Das Gerät überträgt den Wert stufenlos (feiner als die 1–10 am Display). Kurze Fahrten erreichen das eingestellte Tempo oft nicht."))
+                RangeSlider(title: tr("Anfahren & Abbremsen"), value: $m.playAccel, range: 0.0...1.0,
                             valueText: rampText(m.playAccel),
-                            left: "ruckartig", right: "sanft",
-                            help: "Wie viel der Fahrt zum Beschleunigen und zum Abbremsen genutzt wird. 0 %: sofort volles Tempo und hartes Anhalten. 100 %: die ganze Fahrt sanft anfahren und abbremsen.")
+                            left: tr("ruckartig"), right: tr("sanft"),
+                            help: tr("Wie viel der Fahrt zum Beschleunigen und zum Abbremsen genutzt wird. 0 %: sofort volles Tempo und hartes Anhalten. 100 %: die ganze Fahrt sanft anfahren und abbremsen."))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Fahrweise").font(.callout)
+                    Text(tr("Fahrweise")).font(.callout)
                     Picker("", selection: $m.smoothChain) {
-                        Text("Flüssig").tag(true)
-                        Text("Schrittweise").tag(false)
+                        Text(tr("Flüssig")).tag(true)
+                        Text(tr("Schrittweise")).tag(false)
                     }.pickerStyle(.segmented).labelsHidden().frame(width: 200)
-                    Text("Loop").font(.callout).padding(.top, 4)
+                    Text(tr("Loop")).font(.callout).padding(.top, 4)
                     Picker("", selection: $m.loopMode) {
-                        Text("Hin und zurück").tag("pingpong")
-                        Text("Im Kreis").tag("circle")
+                        Text(tr("Hin und zurück")).tag("pingpong")
+                        Text(tr("Im Kreis")).tag("circle")
                     }.pickerStyle(.segmented).labelsHidden().frame(width: 200)
                     .disabled(m.looping)
-                    .help("Hin und zurück: 1 → 2 → 3 → 2 → 1 … (läuft auf dem Gerät).\nIm Kreis: 1 → 2 → 3, dann direkt zurück zu 1, und wieder von vorn.")
+                    .help(tr("Hin und zurück: 1 → 2 → 3 → 2 → 1 … (läuft auf dem Gerät).\nIm Kreis: 1 → 2 → 3, dann direkt zurück zu 1, und wieder von vorn."))
                 }
             }
             Text((m.smoothChain
-                  ? "Flüssig: das Gerät fährt alle Keyframes ohne Halt durch, alle Achsen kommen gleichzeitig an."
-                  : "Schrittweise: kurzer Halt an jedem Keyframe.")
+                  ? tr("Flüssig: das Gerät fährt alle Keyframes ohne Halt durch, alle Achsen kommen gleichzeitig an.")
+                  : tr("Schrittweise: kurzer Halt an jedem Keyframe."))
                  + (m.loopMode == "circle"
-                    ? " Loop im Kreis: 1 → … → letzter, dann direkt zurück zu 1 (kurzer Halt an den Wendepunkten)."
-                    : " Loop hin und zurück: 1 → … → letzter → … → 1, immer flüssig."))
+                    ? tr(" Loop im Kreis: 1 → … → letzter, dann direkt zurück zu 1 (kurzer Halt an den Wendepunkten).")
+                    : tr(" Loop hin und zurück: 1 → … → letzter → … → 1, immer flüssig.")))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -883,8 +886,8 @@ struct RangeSlider: View {
 
 func rampText(_ a: Double) -> String {
     let pct = Int((a * 100).rounded())
-    if pct == 0 { return "0 % – ohne Rampe" }
-    return "\(pct) % der Fahrt"
+    if pct == 0 { return tr("0 % – ohne Rampe") }
+    return tr("\(pct) % der Fahrt")
 }
 
 // MARK: - Log
@@ -907,13 +910,13 @@ struct LogView: View {
                     HStack(spacing: 6) {
                         Image(systemName: expanded ? "chevron.up" : "chevron.down")
                             .font(.caption.weight(.semibold))
-                        Text("Protokoll").font(.caption)
+                        Text(tr("Protokoll")).font(.caption)
                     }
                     .foregroundStyle(.secondary)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(expanded ? "Protokoll einklappen" : "Protokoll ausklappen")
+                .help(expanded ? tr("Protokoll einklappen") : tr("Protokoll ausklappen"))
 
                 if !expanded, let last = lines.last {
                     Text(last.text)
@@ -927,11 +930,11 @@ struct LogView: View {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(m.logText(), forType: .string)
                     } label: {
-                        Label("Alles kopieren", systemImage: "doc.on.doc").font(.caption)
+                        Label(tr("Alles kopieren"), systemImage: "doc.on.doc").font(.caption)
                     }
                     .buttonStyle(.borderless)
-                    .help("Das ganze Protokoll (mit Debug-Meldungen und Zeitstempeln) in die Zwischenablage kopieren")
-                    Toggle("Debug", isOn: $showDebug).toggleStyle(.checkbox).font(.caption)
+                    .help(tr("Das ganze Protokoll (mit Debug-Meldungen und Zeitstempeln) in die Zwischenablage kopieren"))
+                    Toggle(tr("Debug"), isOn: $showDebug).toggleStyle(.checkbox).font(.caption)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 5)
@@ -979,16 +982,16 @@ struct ConnectSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Mit Gimbal Module + SliderPLUS verbinden").font(.title2.bold())
-            Text("Gimbal Module, DJI RS und SliderPLUS v6 einschalten. Die edelkrone App auf dem Handy schließen – ein dort verbundenes Gerät wird nicht gefunden.")
+            Text(tr("Mit Gimbal Module + SliderPLUS verbinden")).font(.title2.bold())
+            Text(tr("Gimbal Module, DJI RS und SliderPLUS v6 einschalten. Die edelkrone App auf dem Handy schließen – ein dort verbundenes Gerät wird nicht gefunden."))
                 .font(.callout).foregroundStyle(.secondary)
 
             HStack {
-                Button { m.discover() } label: { Label("Geräte suchen", systemImage: "antenna.radiowaves.left.and.right") }
+                Button { m.discover() } label: { Label(tr("Geräte suchen"), systemImage: "antenna.radiowaves.left.and.right") }
                     .disabled(m.busy)
                 if m.busy, let l = m.busyLabel { ProgressView().controlSize(.small); Text(l).font(.caption) }
                 Spacer()
-                if let v = m.sdkVersion { Text("SDK \(v)").font(.caption).foregroundStyle(.secondary) }
+                if let v = m.sdkVersion { Text(tr("SDK \(v)")).font(.caption).foregroundStyle(.secondary) }
             }
 
             List {
@@ -998,28 +1001,28 @@ struct ConnectSheet: View {
                             Text(u.name).bold()
                             Text("\(u.mac) · \(u.signal) dBm · Layout \(u.layout)\(u.modules.isEmpty ? "" : " · " + u.modules.joined(separator: ", "))")
                                 .font(.caption).foregroundStyle(.secondary)
-                            if !u.recognised { Text("Kombination nicht unterstützt").font(.caption).foregroundStyle(.red) }
+                            if !u.recognised { Text(tr("Kombination nicht unterstützt")).font(.caption).foregroundStyle(.red) }
                         }
                         Spacer()
-                        Button(sel.head == u.mac ? "✓ Head" : "Als Head") { sel.head = u.mac; if sel.module == u.mac { sel.module = nil } }
-                        Button(sel.module == u.mac ? "✓ Slider" : "Als Slider") { sel.module = sel.module == u.mac ? nil : u.mac; if sel.head == u.mac { sel.head = nil } }
+                        Button(sel.head == u.mac ? tr("✓ Head") : tr("Als Head")) { sel.head = u.mac; if sel.module == u.mac { sel.module = nil } }
+                        Button(sel.module == u.mac ? tr("✓ Slider") : tr("Als Slider")) { sel.module = sel.module == u.mac ? nil : u.mac; if sel.head == u.mac { sel.head = nil } }
                     }
                 }
             }
             .frame(minHeight: 160)
-            .overlay { if m.units.isEmpty { Text("Noch nichts gefunden – „Geräte suchen“ klicken").foregroundStyle(.secondary) } }
+            .overlay { if m.units.isEmpty { Text(tr("Noch nichts gefunden – „Geräte suchen“ klicken")).foregroundStyle(.secondary) } }
 
-            Text("Head = Gimbal Module, Slider = SliderPLUS. Die App merkt sich beide und verbindet beim nächsten Start automatisch – der Slider wird nur dann beigefügt, wenn der Verbund nach dem Ausschalten neu gebildet werden muss.")
+            Text(tr("Head = Gimbal Module, Slider = SliderPLUS. Die App merkt sich beide und verbindet beim nächsten Start automatisch – der Slider wird nur dann beigefügt, wenn der Verbund nach dem Ausschalten neu gebildet werden muss."))
                 .font(.caption).foregroundStyle(.secondary)
 
             HStack {
-                Button("Schließen") { m.showConnect = false }
+                Button(tr("Schließen")) { m.showConnect = false }
                 Spacer()
                 if !m.lastHeadMac.isEmpty {
-                    Button("Automatisch verbinden") { m.autoConnect() }
+                    Button(tr("Automatisch verbinden")) { m.autoConnect() }
                         .disabled(m.busy)
                 }
-                Button("Verbinden") {
+                Button(tr("Verbinden")) {
                     m.connect(head: sel.head ?? (m.lastHeadMac.isEmpty ? nil : m.lastHeadMac), module: sel.module)
                 }
                 .buttonStyle(.borderedProminent)
@@ -1088,7 +1091,7 @@ struct SliderRails: View {
                 }
                 .offset(y: -geo.size.height * 0.08)
                 if !known {
-                    Text("Mitte ?").font(.caption2.bold()).foregroundStyle(.secondary)
+                    Text(tr("Mitte ?")).font(.caption2.bold()).foregroundStyle(.secondary)
                         .offset(y: -geo.size.height * 0.42)
                 }
             }
