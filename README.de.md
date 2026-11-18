@@ -153,9 +153,10 @@ Felder von `/status` (Auswahl): `connected`, `busy`, `activity`, `playing`, `loo
 
 Im Ordner `companion/` liegt eine fertige Companion-Seite (Companion 5.1):
 
-- `gimbalcontrol-seite3.companionconfig` – Seite „GimbalControl“ (5 × 3 Tasten)
-- `gimbalcontrol-trigger-status.companionconfig` – Trigger „GimbalControl Status“
-- `make_companion_page.py` – erzeugt die Seite neu (Vorlage: ein Companion-Export)
+- `gimbalcontrol-seite3.companionconfig` – Seite „GimbalControl“ mit **deutscher** Tastenbeschriftung (5 × 3 Tasten)
+- `gimbalcontrol-page-en.companionconfig` – dieselbe Seite mit **englischer** Beschriftung („schwenkwerk“)
+- `gimbalcontrol-trigger-status.companionconfig` – Trigger „GimbalControl Status“ (für beide nötig)
+- `make_companion_page.py` – erzeugt die Seite neu: `python3 make_companion_page.py <Gesamt-Export.json> <ausgabe.companionconfig> de|en` (Vorlage: ein vollständiger Companion-Export mit der Verbindung `gimbalcontrol`)
 
 | | Spalte 1 | Spalte 2 | Spalte 3 | Spalte 4 |
 |---|---|---|---|---|
@@ -163,13 +164,13 @@ Im Ordner `companion/` liegt eine fertige Companion-Seite (Companion 5.1):
 | Zeile 2 | PLAY | LOOP | **STOP** | MITTE anfahren |
 | Zeile 3 | MITTE setzen | PARKEN | GIMBAL sperren/entsperren | STATUS |
 
-Spalte 0 enthält wie auf den anderen Seiten die Seitennavigation. Fahrt-Tasten zeigen den Namen aus schwenkwerk; **grün** = geladen, **gelb** = lädt, **blau** = ausgewählt. PLAY/LOOP leuchten, solange sie laufen. STATUS zeigt Fahrt und Akku, gelb während einer Aktion, rot bei „OFFLINE“ (keine Antwort seit 4 s) oder „NICHT VERBUNDEN“.
+Spalte 0 enthält wie auf den anderen Seiten die Seitennavigation. Fahrt-Tasten zeigen den Namen aus schwenkwerk; **grün** = geladen, **gelb** = lädt, **blau** = ausgewählt. PLAY/LOOP leuchten, solange sie laufen. STATUS zeigt Fahrt und Akku, gelb während einer Aktion, rot bei „OFFLINE“ (keine Antwort seit 4 s) oder „NICHT VERBUNDEN“. Der Aktivitätstext auf STATUS folgt der in schwenkwerk eingestellten Sprache.
 
 Einrichtung auf einem anderen Rechner:
 1. Verbindung **Generic: HTTP Requests** mit dem Namen `gimbalcontrol` anlegen, Base URL `http://<Mac mit schwenkwerk>:8090`.
 2. Unter **Variables → Custom Variables** die Variablen `gc_status` und `gc_moves` anlegen.
 3. **Triggers → Import** `gimbalcontrol-trigger-status.companionconfig` (fragt jede Sekunde `/status` und `/moves` ab und speichert sie als JSON-Objekt in die Variablen), einschalten.
-4. **Import / Export → Import** `gimbalcontrol-seite3.companionconfig`, als Ziel eine **neue Seite** wählen (nicht eine bestehende ersetzen) und die Verbindung mit `gimbalcontrol` verknüpfen.
+4. **Import / Export → Import** `gimbalcontrol-seite3.companionconfig` (oder die englische `gimbalcontrol-page-en.companionconfig`), als Ziel eine **neue Seite** wählen (nicht eine bestehende ersetzen) und die Verbindung mit `gimbalcontrol` verknüpfen.
 
 Hinweis: Ausdrücke in Aktionsfeldern (z. B. die URL der GIMBAL-Taste) müssen einzeilig sein; Stil-Ausdrücke dürfen mehrzeilig sein.
 

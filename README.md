@@ -153,9 +153,10 @@ Responses are JSON with `ok`, `message` or `error` and the current `status`. Bus
 
 The `companion/` folder contains a ready-made Companion page (Companion 5.1):
 
-- `gimbalcontrol-seite3.companionconfig` – page “GimbalControl” (5 × 3 buttons)
-- `gimbalcontrol-trigger-status.companionconfig` – trigger “GimbalControl Status”
-- `make_companion_page.py` – regenerates the page (template: a Companion export)
+- `gimbalcontrol-page-en.companionconfig` – page “schwenkwerk” with **English** button labels (5 × 3 buttons)
+- `gimbalcontrol-seite3.companionconfig` – the same page with **German** labels (“GimbalControl”)
+- `gimbalcontrol-trigger-status.companionconfig` – trigger “GimbalControl Status” (needed for both)
+- `make_companion_page.py` – regenerates the page: `python3 make_companion_page.py <full-export.json> <out.companionconfig> en|de` (template: a full Companion export that contains the `gimbalcontrol` connection)
 
 | | Column 1 | Column 2 | Column 3 | Column 4 |
 |---|---|---|---|---|
@@ -163,13 +164,13 @@ The `companion/` folder contains a ready-made Companion page (Companion 5.1):
 | Row 2 | PLAY | LOOP | **STOP** | Go to CENTER |
 | Row 3 | Set CENTER | PARK | GIMBAL lock/unlock | STATUS |
 
-Column 0 holds the page navigation, as on the other pages. Move buttons show the name from schwenkwerk; **green** = loaded, **yellow** = loading, **blue** = selected. PLAY/LOOP light up while running. STATUS shows the move and battery, yellow during an action, red for “OFFLINE” (no answer for 4 s) or “NOT CONNECTED”. The button labels on this page are German.
+Column 0 holds the page navigation, as on the other pages. Move buttons show the name from schwenkwerk; **green** = loaded, **yellow** = loading, **blue** = selected. PLAY/LOOP light up while running. STATUS shows the move and battery, yellow during an action, red for “OFFLINE” (no answer for 4 s) or “NOT CONNECTED”. The activity text on STATUS follows the language set in schwenkwerk.
 
 Setting it up on another computer:
 1. Add a **Generic: HTTP Requests** connection named `gimbalcontrol`, base URL `http://<Mac running schwenkwerk>:8090`.
 2. Under **Variables → Custom Variables** create the variables `gc_status` and `gc_moves`.
 3. **Triggers → Import** `gimbalcontrol-trigger-status.companionconfig` (polls `/status` and `/moves` every second and stores them as JSON objects in the variables), enable it.
-4. **Import / Export → Import** `gimbalcontrol-seite3.companionconfig`, choose a **new page** as the target (do not replace an existing one) and map the connection to `gimbalcontrol`.
+4. **Import / Export → Import** `gimbalcontrol-page-en.companionconfig` (or the German `gimbalcontrol-seite3.companionconfig`), choose a **new page** as the target (do not replace an existing one) and map the connection to `gimbalcontrol`.
 
 Note: expressions in action fields (e.g. the URL of the GIMBAL button) must be single-line; style expressions may span several lines.
 

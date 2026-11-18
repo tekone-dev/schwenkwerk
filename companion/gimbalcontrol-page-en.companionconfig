@@ -1,0 +1,4258 @@
+{
+	"version": 12,
+	"type": "page",
+	"companionBuild": "5.1.3",
+	"page": {
+		"id": "urZDxiJFw7Xaiy_YGLj67",
+		"name": "schwenkwerk",
+		"controls": {
+			"0": {
+				"0": {
+					"type": "pageup"
+				},
+				"1": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[0] : undefined\n!mv ? 1710618 : mv.loading ? 12884480 : mv.loaded ? 1997626 : mv.selected ? 2056140 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[0] : undefined\nmv ? `1\\n${mv.name}` : `1\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[0] : undefined\nmv ? `1\\n${mv.name}` : `1\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Select camera move 1, load it and go to keyframe 1. Green = loaded, yellow = loading, blue = selected."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "hFtwRnFiMdlSLtuOzKYvh",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/move/1",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"2": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[1] : undefined\n!mv ? 1710618 : mv.loading ? 12884480 : mv.loaded ? 1997626 : mv.selected ? 2056140 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[1] : undefined\nmv ? `2\\n${mv.name}` : `2\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[1] : undefined\nmv ? `2\\n${mv.name}` : `2\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Select camera move 2, load it and go to keyframe 1. Green = loaded, yellow = loading, blue = selected."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "Jq1WkJUSryFUsSWbAbCGS",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/move/2",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"3": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[2] : undefined\n!mv ? 1710618 : mv.loading ? 12884480 : mv.loaded ? 1997626 : mv.selected ? 2056140 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[2] : undefined\nmv ? `3\\n${mv.name}` : `3\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[2] : undefined\nmv ? `3\\n${mv.name}` : `3\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Select camera move 3, load it and go to keyframe 1. Green = loaded, yellow = loading, blue = selected."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "H6yjIXaL6ud1XDLb8AIVO",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/move/3",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"4": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[3] : undefined\n!mv ? 1710618 : mv.loading ? 12884480 : mv.loaded ? 1997626 : mv.selected ? 2056140 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[3] : undefined\nmv ? `4\\n${mv.name}` : `4\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "m = $(custom:gc_moves)\nonline = m && m.ts && ($(internal:time_unix) - m.ts) <= 4\nmv = online && m.moves ? m.moves[3] : undefined\nmv ? `4\\n${mv.name}` : `4\\n–`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Select camera move 4, load it and go to keyframe 1. Green = loaded, yellow = loading, blue = selected."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "sest8GAuS2gwJmVLM2BqY",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/move/4",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				}
+			},
+			"1": {
+				"0": {
+					"type": "pagenum"
+				},
+				"1": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? 1710618 : s.playing ? 2273868 : 936482",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "PLAY",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "PLAY",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Play the selected camera move (loads it first if needed)."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "HeoZLN3q6Dea28lXxKpfg",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/play",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"2": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? 1710618 : s.looping ? 2060253 : 1194611",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "LOOP",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "LOOP",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Loop the selected camera move."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "biU5xuzxVK1RI4qEPstyC",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/loop",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"3": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": 12845056,
+									"isExpression": false
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "STOP",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "STOP",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Stop everything immediately."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "VjRQtB3ox8tlRZj2j0gjB",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/stop",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"4": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online || !s.referenced ? 1710618 : s.centered ? 1997626 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? `CENTER\\n?` : !s.referenced ? `CENTER\\nunknown` : s.centered ? `CENTER\\n✓` : `→\\nCENTER`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? `CENTER\\n?` : !s.referenced ? `CENTER\\nunknown` : s.centered ? `CENTER\\n✓` : `→\\nCENTER`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Move the slider to its center."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "tFZJtEluu2yF1Ul64iQ_o",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/center",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				}
+			},
+			"2": {
+				"0": {
+					"type": "pagedown"
+				},
+				"1": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": 2500134,
+									"isExpression": false
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "SET\nCENTER",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "SET\nCENTER",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Use the current slider position (rails flush) as the center."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "PZPyGUzZKt4luleohZDPg",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/setcenter",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"2": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": 2500134,
+									"isExpression": false
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "PARK",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "PARK",
+									"isExpression": false
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Gimbal to center, slider to center, lock gimbal."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "7WSXOS0h77VTRpeQxsZjg",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "/park",
+												"isExpression": false
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"3": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? 1710618 : s.gimbal_locked ? 12884480 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? `GIMBAL\\n?` : s.gimbal_locked ? `GIMBAL\\nlocked` : `GIMBAL\\nfree`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? `GIMBAL\\n?` : s.gimbal_locked ? `GIMBAL\\nlocked` : `GIMBAL\\nfree`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "Lock or unlock the gimbal (depending on its state)."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [
+									{
+										"type": "action",
+										"id": "mB4c2-0dZJ_MlRvoOgSou",
+										"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+										"definitionId": "post",
+										"options": {
+											"url": {
+												"value": "bool($(custom:gc_status) && $(custom:gc_status).gimbal_locked) ? '/unlock' : '/lock'",
+												"isExpression": true
+											},
+											"body": {
+												"value": "{}",
+												"isExpression": false
+											},
+											"header": {
+												"value": "",
+												"isExpression": false
+											},
+											"contenttype": {
+												"value": "application/json",
+												"isExpression": false
+											},
+											"jsonResultDataVariable": {
+												"isExpression": false
+											},
+											"result_stringify": {
+												"value": true,
+												"isExpression": false
+											},
+											"statusCodeVariable": {
+												"isExpression": false
+											}
+										},
+										"upgradeIndex": 3
+									}
+								],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				},
+				"4": {
+					"type": "button-layered",
+					"style": {
+						"layers": [
+							{
+								"id": "canvas",
+								"name": "Canvas",
+								"usage": "auto",
+								"type": "canvas",
+								"decoration": {
+									"value": "default",
+									"isExpression": false
+								},
+								"showStatusIcons": {
+									"value": "default",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "box0",
+								"name": "Background",
+								"usage": "auto",
+								"type": "box",
+								"pinnedProperties": [
+									"color"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"color": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online || !s.connected ? 7995392 : s.busy ? 12884480 : 2500134",
+									"isExpression": true
+								},
+								"cornerRadius": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderWidth": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderColor": {
+									"value": 0,
+									"isExpression": false
+								},
+								"borderPosition": {
+									"value": "inside",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "image0",
+								"name": "Image",
+								"usage": "auto",
+								"type": "image",
+								"pinnedProperties": [
+									"base64Image",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 0,
+									"isExpression": false
+								},
+								"y": {
+									"value": 0,
+									"isExpression": false
+								},
+								"width": {
+									"value": 100,
+									"isExpression": false
+								},
+								"height": {
+									"value": 100,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"base64Image": {
+									"value": null,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fillMode": {
+									"value": "fit",
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text0",
+								"name": "Label",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? `SCHWENK-\\nWERK\\nOFFLINE` : !s.connected ? `NOT\\nCONNECTED` : s.busy ? `${s.activity ?? 'busy'}` : `${s.move ?? ''}\\n${s.battery ?? '?'} %`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 70,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							},
+							{
+								"id": "text1",
+								"name": "Value",
+								"usage": "auto",
+								"type": "text",
+								"pinnedProperties": [
+									"text",
+									"fontsize",
+									"fontsizeAllowShrink",
+									"color",
+									"halign",
+									"valign"
+								],
+								"enabled": {
+									"value": true,
+									"isExpression": false
+								},
+								"opacity": {
+									"value": 100,
+									"isExpression": false
+								},
+								"x": {
+									"value": 4,
+									"isExpression": false
+								},
+								"y": {
+									"value": 4,
+									"isExpression": false
+								},
+								"width": {
+									"value": 92,
+									"isExpression": false
+								},
+								"height": {
+									"value": 92,
+									"isExpression": false
+								},
+								"rotation": {
+									"value": 0,
+									"isExpression": false
+								},
+								"text": {
+									"value": "s = $(custom:gc_status)\nonline = s && s.ts && ($(internal:time_unix) - s.ts) <= 4\n!online ? `SCHWENK-\\nWERK\\nOFFLINE` : !s.connected ? `NOT\\nCONNECTED` : s.busy ? `${s.activity ?? 'busy'}` : `${s.move ?? ''}\\n${s.battery ?? '?'} %`",
+									"isExpression": true
+								},
+								"color": {
+									"value": 16777215,
+									"isExpression": false
+								},
+								"halign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"valign": {
+									"value": "center",
+									"isExpression": false
+								},
+								"fontsize": {
+									"value": 95,
+									"isExpression": false
+								},
+								"fontsizeAllowShrink": {
+									"value": true,
+									"isExpression": false
+								},
+								"font": {
+									"value": "companion-sans",
+									"isExpression": false
+								},
+								"weight": {
+									"value": "bold",
+									"isExpression": false
+								},
+								"styles": {
+									"value": [],
+									"isExpression": false
+								},
+								"outlineColor": {
+									"value": 4278190080,
+									"isExpression": false
+								}
+							}
+						]
+					},
+					"options": {
+						"stepProgression": "auto",
+						"stepExpression": "",
+						"rotaryActions": false,
+						"canModifyStyleInApis": false,
+						"notes": "schwenkwerk status (no action)."
+					},
+					"feedbacks": [],
+					"steps": {
+						"0": {
+							"action_sets": {
+								"down": [],
+								"up": []
+							},
+							"options": {
+								"runWhileHeld": []
+							}
+						}
+					},
+					"localVariables": []
+				}
+			}
+		},
+		"gridSize": {
+			"minColumn": 0,
+			"maxColumn": 4,
+			"minRow": 0,
+			"maxRow": 2
+		},
+		"pageVariables": []
+	},
+	"instances": {
+		"r3EkdTV3UYXGmkgJRh3fw": {
+			"moduleInstanceType": "connection",
+			"moduleId": "generic-http",
+			"moduleVersionId": "3.2.0",
+			"updatePolicy": "stable",
+			"sortOrder": 3,
+			"label": "gimbalcontrol",
+			"isFirstInit": false,
+			"config": {
+				"prefix": "http://127.0.0.1:8090",
+				"proxyAddress": "",
+				"authType": "none",
+				"authUser": "",
+				"rejectUnauthorized": true,
+				"insecureHTTPParser": false
+			},
+			"lastUpgradeIndex": 3,
+			"enabled": true
+		}
+	},
+	"connectionCollections": [],
+	"oldPageNumber": 3,
+	"imageLibrary": [],
+	"imageLibraryCollections": []
+}
