@@ -1,0 +1,111 @@
+{
+	"type": "trigger_list",
+	"version": 12,
+	"companionBuild": "5.1.3+10036-stable-93ea3fa61c",
+	"triggers": {
+		"MQH1i3aHf9W9pU2FfemrG": {
+			"type": "trigger",
+			"options": {
+				"name": "GimbalControl Status",
+				"enabled": true,
+				"sortOrder": 0,
+				"notes": ""
+			},
+			"actions": [
+				{
+					"id": "M_3Fevhg6OaHNVUdSwFSQ",
+					"definitionId": "get",
+					"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+					"options": {
+						"url": {
+							"value": "/status",
+							"isExpression": false
+						},
+						"header": {
+							"isExpression": false,
+							"value": ""
+						},
+						"jsonResultDataVariable": {
+							"value": "gc_status",
+							"isExpression": false
+						},
+						"result_stringify": {
+							"value": false,
+							"isExpression": false
+						},
+						"statusCodeVariable": {
+							"isExpression": false
+						}
+					},
+					"upgradeIndex": 3,
+					"type": "action"
+				},
+				{
+					"id": "6wp9EhMAaRpfrbNsmPqA2",
+					"definitionId": "get",
+					"connectionId": "r3EkdTV3UYXGmkgJRh3fw",
+					"options": {
+						"url": {
+							"value": "/moves",
+							"isExpression": false
+						},
+						"header": {
+							"isExpression": false,
+							"value": ""
+						},
+						"jsonResultDataVariable": {
+							"value": "gc_moves",
+							"isExpression": false
+						},
+						"result_stringify": {
+							"value": false,
+							"isExpression": false
+						},
+						"statusCodeVariable": {
+							"isExpression": false
+						}
+					},
+					"upgradeIndex": 3,
+					"type": "action"
+				}
+			],
+			"condition": [],
+			"events": [
+				{
+					"id": "LR--w6HeZO1bKJ6jewbYJ",
+					"type": "interval",
+					"enabled": true,
+					"options": {
+						"seconds": 1
+					}
+				}
+			],
+			"localVariables": []
+		}
+	},
+	"triggerCollections": [],
+	"instances": {
+		"r3EkdTV3UYXGmkgJRh3fw": {
+			"moduleInstanceType": "connection",
+			"moduleId": "generic-http",
+			"moduleVersionId": "3.2.0",
+			"updatePolicy": "stable",
+			"sortOrder": 3,
+			"label": "gimbalcontrol",
+			"isFirstInit": false,
+			"config": {
+				"prefix": "http://127.0.0.1:8090",
+				"proxyAddress": "",
+				"authType": "none",
+				"authUser": "",
+				"rejectUnauthorized": true,
+				"insecureHTTPParser": false
+			},
+			"lastUpgradeIndex": 3,
+			"enabled": true
+		}
+	},
+	"connectionCollections": [],
+	"imageLibrary": [],
+	"imageLibraryCollections": []
+}

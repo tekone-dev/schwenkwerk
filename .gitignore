@@ -1,0 +1,12 @@
+# Build-Ergebnisse
+*.app
+App/.build/
+.build/
+# eingebautes Python (lädt build_app.sh selbst)
+vendor/
+# private Companion-Sicherung
+companion/backup-*.json
+# macOS
+.DS_Store
+__pycache__/
+*.pyc
