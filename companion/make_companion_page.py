@@ -23,7 +23,8 @@ CONN_LABEL = "gimbalcontrol"
 # Beschriftungen und Notizen je Sprache
 TEXT = {
     "de": {
-        "page": "GimbalControl",
+        "page": "schwenkwerk",
+        "page_note": "Name der Seite (keine Aktion).",
         "move_note": "Kamerafahrt {n} auswählen, laden und Keyframe 1 anfahren. Grün = geladen, gelb = lädt, blau = ausgewählt.",
         "play_note": "Gewählte Kamerafahrt abspielen (lädt sie bei Bedarf zuerst).",
         "loop_note": "Loop der gewählten Kamerafahrt.",
@@ -32,11 +33,12 @@ TEXT = {
         "setcenter": "MITTE\nSETZEN", "setcenter_note": "Aktuelle Slider-Position (Schienen bündig) als Mitte setzen.",
         "park": "PARKEN", "park_note": "Gimbal zur Mitte, Slider in die Mitte, Gimbal sperren.",
         "locked": "gesperrt", "free": "frei", "gimbal_note": "Gimbal sperren bzw. entsperren (je nach Zustand).",
-        "offline": "GIMBAL\nCONTROL\nOFFLINE", "not_connected": "NICHT\nVERBUNDEN", "busy": "beschäftigt",
+        "offline": "SCHWENK-\nWERK\nOFFLINE", "not_connected": "NICHT\nVERBUNDEN", "busy": "beschäftigt",
         "status_note": "Status von schwenkwerk (keine Aktion).",
     },
     "en": {
         "page": "schwenkwerk",
+        "page_note": "Page name (no action).",
         "move_note": "Select camera move {n}, load it and go to keyframe 1. Green = loaded, yellow = loading, blue = selected.",
         "play_note": "Play the selected camera move (loads it first if needed).",
         "loop_note": "Loop the selected camera move.",
@@ -109,7 +111,7 @@ class Builder:
         }
 
     def button(self, text, bg, fg=WHITE, url=None, url_expr=False, text_expr=False, bg_expr=False,
-               fg_expr=False, notes=""):
+               fg_expr=False, notes="", fontsize=None):
         b = copy.deepcopy(self.tpl)
         b["options"]["notes"] = notes
         b["feedbacks"] = []
@@ -125,6 +127,8 @@ class Builder:
                 # Text über die ganze Taste, mehrzeilig
                 layer["x"], layer["y"] = val(4), val(4)
                 layer["width"], layer["height"] = val(92), val(92)
+                if fontsize is not None:
+                    layer["fontsize"] = val(fontsize)
             elif layer["type"] == "image":
                 layer["base64Image"] = val(None)
         return b
@@ -157,7 +161,8 @@ def build_page(template_button, connection_id, connection_def, lang="de"):
     S = STATUS_PRELUDE
     controls = {
         "0": {"0": {"type": "pageup"}},
-        "1": {"0": {"type": "pagenum"}},
+        # Name statt Seitennummer: feste Zeilen, damit Companion nicht mitten im Wort umbricht
+        "1": {"0": bld.button("schwenk\nwerk", 0x000000, fontsize=40, notes=T["page_note"])},
         "2": {"0": {"type": "pagedown"}},
     }
     # Zeile 1: Kamerafahrten 1–4

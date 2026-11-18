@@ -151,10 +151,14 @@ Felder von `/status` (Auswahl): `connected`, `busy`, `activity`, `playing`, `loo
 
 ### Fertige Companion-Seite
 
+<img src="docs/screenshots/de/companion.jpg" alt="Companion-Seite" width="660">
+
+*Live-Ansicht: Fahrt 4 ist geladen (grün), der Slider steht in der Mitte, der Gimbal ist gesperrt, STATUS zeigt Fahrt und Akku.*
+
 Im Ordner `companion/` liegt eine fertige Companion-Seite (Companion 5.1):
 
-- `gimbalcontrol-seite3.companionconfig` – Seite „GimbalControl“ mit **deutscher** Tastenbeschriftung (5 × 3 Tasten)
-- `gimbalcontrol-page-en.companionconfig` – dieselbe Seite mit **englischer** Beschriftung („schwenkwerk“)
+- `gimbalcontrol-seite3.companionconfig` – Seite „schwenkwerk“ mit **deutscher** Tastenbeschriftung (5 × 3 Tasten)
+- `gimbalcontrol-page-en.companionconfig` – dieselbe Seite mit **englischer** Beschriftung
 - `gimbalcontrol-trigger-status.companionconfig` – Trigger „GimbalControl Status“ (für beide nötig)
 - `make_companion_page.py` – erzeugt die Seite neu: `python3 make_companion_page.py <Gesamt-Export.json> <ausgabe.companionconfig> de|en` (Vorlage: ein vollständiger Companion-Export mit der Verbindung `gimbalcontrol`)
 

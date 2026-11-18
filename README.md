@@ -151,10 +151,14 @@ Responses are JSON with `ok`, `message` or `error` and the current `status`. Bus
 
 ### Ready-made Companion page
 
+<img src="docs/screenshots/en/companion.jpg" alt="Companion page" width="660">
+
+*Live view: move 4 is loaded (green), the slider is centered, the gimbal is locked, STATUS shows the move and battery.*
+
 The `companion/` folder contains a ready-made Companion page (Companion 5.1):
 
 - `gimbalcontrol-page-en.companionconfig` – page “schwenkwerk” with **English** button labels (5 × 3 buttons)
-- `gimbalcontrol-seite3.companionconfig` – the same page with **German** labels (“GimbalControl”)
+- `gimbalcontrol-seite3.companionconfig` – the same page with **German** labels
 - `gimbalcontrol-trigger-status.companionconfig` – trigger “GimbalControl Status” (needed for both)
 - `make_companion_page.py` – regenerates the page: `python3 make_companion_page.py <full-export.json> <out.companionconfig> en|de` (template: a full Companion export that contains the `gimbalcontrol` connection)
 
