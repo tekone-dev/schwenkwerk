@@ -6,7 +6,7 @@
 
 **Mac app for camera moves with the edelkrone Gimbal Module (DJI RS) and SliderPLUS v6** – set keyframes, play them back, loop, hold a position and control everything remotely from Bitfocus Companion.
 
-Version 2026.11.2 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
+Version 2026.12.1 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
 
 <img src="docs/screenshots/en/main-window.jpg" alt="Main window" width="760"> <img src="docs/screenshots/en/settings.jpg" alt="Settings" width="300">
 
