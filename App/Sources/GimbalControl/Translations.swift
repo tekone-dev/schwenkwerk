@@ -340,6 +340,8 @@ enum Translations {
         "Stop: {}": "Stop: {}",
         "Gimbal Module und Slider wollen keinen gemeinsamen Verbund bilden. Beide aus- und wieder einschalten, edelkrone-App auf dem Handy schließen, dann erneut verbinden.":
             "Gimbal Module and slider refuse to form a layout. Switch both off and on again, close the edelkrone app on your phone, then connect again.",
+        "Der Slider antwortet dem Gimbal Module nicht. Gimbal Module und Slider aus- und wieder einschalten, dann erneut verbinden.":
+            "The slider does not answer the Gimbal Module. Switch the Gimbal Module and slider off and on again, then connect again.",
         "Gerät nicht gefunden. Ist es eingeschaltet, in Reichweite und nicht mit der edelkrone-App auf dem Handy verbunden?":
             "Device not found. Is it switched on, in range and not connected to the edelkrone app on your phone?",
         "Gerät gefunden, nimmt aber keine Verbindung an. edelkrone-App auf dem Handy schließen oder das Gerät neu starten.":

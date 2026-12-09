@@ -136,6 +136,27 @@ def test_park_reports_rest_and_assume_subtracts_it():
     assert abs(ref["slide"] - 33.0) < 0.01, "Mitte wandert beim Parken"
 
 
+def test_connect_without_slider_fails():
+    """Verbund-Rest ohne antwortenden Slider: kein halbes „verbunden“."""
+    import types
+    events.clear()
+    gone = []
+    dev = types.SimpleNamespace(status=types.SimpleNamespace(modules_responding=False),
+                                disconnect=lambda: gone.append(1))
+    sdk = types.SimpleNamespace(open_radio=lambda: object(), connect=lambda **kw: dev,
+                                ConnectionError=type("CE", (Exception,), {}))
+    sys.modules["edelkrone"] = sdk
+    rb.SIMULATE = False
+    try:
+        b = rb.Backend()
+        b.handle({"cmd": "connect", "mac": "x"})
+        wait(lambda: any(e == "error" for e, _ in events), "Fehler")
+    finally:
+        rb.SIMULATE = True
+        del sys.modules["edelkrone"]
+    assert "modules_silent" in next(d for e, d in events if e == "error")["msg"] and gone and b.device is None
+
+
 if __name__ == "__main__":
     for test in [f for n, f in list(globals().items()) if n.startswith("test_")]:
         test()

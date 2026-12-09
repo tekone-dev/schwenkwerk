@@ -707,6 +707,13 @@ class Backend:
                                      "Sicherheit → Bluetooth → schwenkwerk erlauben.",
                 }
                 raise RuntimeError(hints.get(e.reason, e.message) + f" ({e.reason})") from e
+            # Steht noch der Rest eines gescheiterten Verbunds, verbindet das SDK
+            # trotzdem – nur ohne Slider. Lieber gleich ehrlich abbrechen.
+            if self.device.status.modules_responding is False:
+                self.device.disconnect()
+                self.device = None
+                raise RuntimeError("Der Slider antwortet dem Gimbal Module nicht. Gimbal Module und Slider "
+                                   "aus- und wieder einschalten, dann erneut verbinden. (modules_silent)")
             self.device.poll_position(every=0.25)
         info = self.device.info
         layout = getattr(getattr(info, "layout", None), "name", None)
