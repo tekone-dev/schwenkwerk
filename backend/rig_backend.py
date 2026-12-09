@@ -190,6 +190,7 @@ class SimDevice:
     def stop(self, settle=2.0):
         with self._lock:
             self._jog, self._route, self._loop = (0.0, 0.0, 0.0), [], None
+        time.sleep(settle)   # blockiert wie am Gerät
 
     def wait_until_idle(self, timeout=60.0):
         end = time.monotonic() + timeout
@@ -203,11 +204,14 @@ class SimDevice:
         return sorted(self.slots)
 
     def store(self, slot):
+        if slot in self.slots:
+            self.clear(slot)
         self.slots[slot] = list(self.pos)
         return True
 
     def clear(self, slot):
-        self.slots.pop(slot, None)
+        # Wie am Gerät: alle Slots dahinter werden mitgelöscht
+        self.slots = {k: v for k, v in self.slots.items() if k < slot}
 
     def clear_all(self):
         self.slots.clear()
@@ -294,15 +298,17 @@ class Backend:
         self.device = None
         self.radio = None
         self.jobs: queue.Queue = queue.Queue()
-        self.cancel = threading.Event()
+        self.stops = 0          # Zahl der STOPs bisher
+        self.job_stops = 0      # dieselbe Zahl, als der laufende Auftrag eingereiht wurde
+        self.job_lock = threading.Lock()
         self.jog_lock = threading.Lock()
         self.jog = {"pan": 0.0, "tilt": 0.0, "slide": 0.0}
         self.jog_at = 0.0
         self.jogging = False
         self.busy_label: str | None = None
         self.looping = False
-        self.hold_enabled = True
         self.holding = False
+        self.nudging = False                   # Halte-Auftrag läuft gerade
         self.last_planned = time.monotonic()   # letzte geplante Fahrt / Entsperren
         self.last_jog = 0.0
         self.hold_dir = 1
@@ -312,6 +318,11 @@ class Backend:
         threading.Thread(target=self._status_loop, daemon=True).start()
 
     # ---------------- Hilfen ----------------
+
+    @property
+    def cancelled(self):
+        """Kam nach dem Einreihen des laufenden Auftrags ein STOP? Spätere Befehle ändern das nicht."""
+        return self.job_stops != self.stops
 
     def _set_busy(self, label: str | None):
         self.busy_label = label
@@ -344,8 +355,9 @@ class Backend:
             slot = int(args[0])
             # Das Gerät löscht nur mit, wenn der Slot belegt war (Löschen/Überschreiben)
             if op == "clear" or slot in occupied:
-                for k in [k for k in self.pose_cache if k >= slot]:
-                    del self.pose_cache[k]
+                for k in list(self.pose_cache):
+                    if k >= slot:
+                        self.pose_cache.pop(k, None)
             if op == "store" and result:
                 p = d.status.pose
                 self.pose_cache[slot] = (p.pan_deg, p.tilt_deg, p.slide_cm)
@@ -369,54 +381,79 @@ class Backend:
             if type(e).__name__ != "NotSupported":
                 raise
 
+    def _hold_aborted(self):
+        """STOP, ein wartender Auftrag oder der Joystick gehen dem Halten vor."""
+        return self.cancelled or not self.jobs.empty() or self._jog_values()[1]
+
     def _nudge(self, d):
         """Hält den Gimbal entsperrt (siehe Halte-Modus oben)."""
+        self.nudging = True
+        try:
+            self._hold(d)
+        except Exception as e:
+            self.holding = False
+            log(f"Halten: {getattr(e, 'message', None) or e}", "warning")
+        finally:
+            if self._hold_aborted():
+                self.holding = False
+                d.move.stop(settle=0.3)
+                self.last_planned = time.monotonic() - HOLD_INTERVAL + 10   # bald neu versuchen
+            self.nudging = False
+
+    def _hold(self, d):
         gimbal = getattr(d, "gimbal", None)
-        log(f"Halten: prüfe (bekannte Posen {sorted(k + 1 for k in self.pose_cache if k < HOLD_SLOT)})", "debug")
+        log(f"Halten: prüfe (bekannte Posen {sorted(k + 1 for k in list(self.pose_cache) if k < HOLD_SLOT)})", "debug")
         if gimbal is None:
             return
-        try:
-            if gimbal.is_locked or getattr(gimbal, "is_connected", None) is False:
-                log(f"Halten: übersprungen (gesperrt={gimbal.is_locked}, "
-                    f"verbunden={getattr(gimbal, 'is_connected', None)})", "debug")
+        if gimbal.is_locked or getattr(gimbal, "is_connected", None) is False:
+            log(f"Halten: übersprungen (gesperrt={gimbal.is_locked}, "
+                f"verbunden={getattr(gimbal, 'is_connected', None)})", "debug")
+            return
+        d.refresh()
+        pose = d.status.pose
+        on = self._counted_pose(d)
+        a, b = HOLD_SLOT, HOLD_SLOT + 1
+        if on is not None and on < HOLD_SLOT:
+            # b) Anlage steht auf Keyframe `on`: Ein Loop würde über die Kette laufen.
+            # Stattdessen Halte-Impuls: Slider minimal versetzen, dann direkte geplante
+            # Fahrt auf die Ausgangsposition (das SDK hebt dabei zuerst vom Keyframe ab).
+            # Das ist eine echte geplante Fahrt und setzt den Zähler des Moduls zurück.
+            known = self.pose_cache.get(on)
+            if known is None or abs(known[2] - pose.slide_cm) > HOLD_MAX_SLIDE:
+                log(f"Halten: Anlage zählt sich auf Keyframe {on + 1}, dessen Slider-Position "
+                    f"{'unbekannt ist' if known is None else 'abweicht'} – kein Halte-Impuls", "debug")
                 return
-            d.refresh()
-            pose = d.status.pose
-            on = self._counted_pose(d)
-            a, b = HOLD_SLOT, HOLD_SLOT + 1
-            if on is not None and on < HOLD_SLOT:
-                # b) Anlage steht auf Keyframe `on`: Ein Loop würde über die Kette laufen.
-                # Stattdessen Halte-Impuls: Slider minimal versetzen, dann direkte geplante
-                # Fahrt auf die Ausgangsposition (das SDK hebt dabei zuerst vom Keyframe ab).
-                # Das ist eine echte geplante Fahrt und setzt den Zähler des Moduls zurück.
-                known = self.pose_cache.get(on)
-                if known is None or abs(known[2] - pose.slide_cm) > HOLD_MAX_SLIDE:
-                    log(f"Halten: Anlage zählt sich auf Keyframe {on + 1}, dessen Slider-Position "
-                        f"{'unbekannt ist' if known is None else 'abweicht'} – kein Halte-Impuls", "debug")
-                    return
-                self._poses(d, "store", a)
-                self._slider_pulse(d)
-                try:
-                    self._poses(d, "start_move_to", a, chain=False,
-                                style=MoveStyle_cls()(speed=HOLD_SPEED, acceleration=0.25, loop=False))
-                except Exception as e:
-                    log(f"Halten: {getattr(e, 'message', None) or e}", "debug")
-                d.move.wait_until_idle(timeout=15.0)
-                kind = f"Impuls an Keyframe {on + 1}"
-            else:
-                # a) Halte-Loop zwischen aktueller Position und minimal versetzter Position
-                self._poses(d, "store", a)
-                self._slider_pulse(d)
-                self._poses(d, "store", b)
-                style = MoveStyle_cls()(speed=HOLD_SPEED, acceleration=0.0, loop=True)
-                self._poses(d, "start_move_to", b, start=a, style=style)
-                kind = "Loop"
-            if not self.holding:
-                self.holding = True
-                emit("hold", active=True)
+            self._poses(d, "store", a)
+            if self._hold_aborted():
+                return
+            self._slider_pulse(d)
+            if self._hold_aborted():
+                return
+            self.holding = True
+            self._poses(d, "start_move_to", a, chain=False,
+                        style=MoveStyle_cls()(speed=HOLD_SPEED, acceleration=0.25, loop=False))
+            end = time.monotonic() + 15.0
+            while not self._hold_aborted() and time.monotonic() < end:
+                if d.move.wait_until_idle(timeout=1.5):
+                    break
+            kind = f"Impuls an Keyframe {on + 1}"
+        else:
+            # a) Halte-Loop zwischen aktueller Position und minimal versetzter Position
+            self._poses(d, "store", a)
+            if self._hold_aborted():
+                return
+            self._slider_pulse(d)
+            if self._hold_aborted():
+                return
+            self._poses(d, "store", b)
+            if self._hold_aborted():
+                return
+            self.holding = True
+            style = MoveStyle_cls()(speed=HOLD_SPEED, acceleration=0.0, loop=True)
+            self._poses(d, "start_move_to", b, start=a, style=style)
+            kind = "Loop"
+        if not self._hold_aborted():
             log(f"Halten: {kind} (Slider {num(pose.slide_cm)} cm)", "debug")
-        except Exception as e:
-            log(f"Halten: {getattr(e, 'message', None) or e}", "warning")
 
     def _slider_pulse(self, d):
         """Slider um Bruchteile eines Millimeters versetzen (Richtung wechselt jedes Mal)."""
@@ -445,11 +482,6 @@ class Backend:
         a = getattr(d.status, "activity", None)
         return self.holding and getattr(a, "value", a) == "moving"
 
-    def _set_holding(self, value):
-        if self.holding != value:
-            self.holding = value
-            emit("hold", active=value)
-
     def _need_device(self):
         if self.device is None:
             raise RuntimeError("Nicht verbunden")
@@ -459,32 +491,42 @@ class Backend:
 
     def _worker(self):
         while True:
-            fn, label, name = self.jobs.get()
-            if self.cancel.is_set():
-                continue
-            if name != "buzzer" and self.device is not None:
+            fn, label, name, stops = self.jobs.get()
+            with self.job_lock:
+                self.job_stops = stops
+            if not self.cancelled:
+                self._run_job(fn, label, name)
+            if self.jobs.empty():
+                self._set_busy(None)
+
+    def _run_job(self, fn, label, name):
+        if name != "hold":
+            self._set_busy(label)
+        try:
+            if name not in ("buzzer", "hold") and self.device is not None:
                 if self.holding:
-                    self._set_holding(False)
-                    try:
-                        self.device.move.stop(settle=0.3)
-                    except Exception:
-                        pass
+                    self.holding = False
+                    self.device.move.stop(settle=0.3)
                 try:
                     self._clear_hold_slot(self.device)
                 except Exception as e:
                     log(f"Halte-Slots: {getattr(e, 'message', None) or e}", "debug")
-            self._set_busy(label)
-            try:
-                fn()
-            except Exception as e:
-                reason = getattr(e, "reason", None)
-                msg = getattr(e, "message", None) or str(e)
-                emit("error", msg=f"{label}: {msg}" + (f" ({reason})" if reason else ""))
-                log(traceback.format_exc(), "debug")
-            finally:
+            fn()
+        except Exception as e:
+            reason = getattr(e, "reason", None)
+            msg = getattr(e, "message", None) or str(e)
+            emit("error", msg=f"{label}: {msg}" + (f" ({reason})" if reason else ""), job=name)
+            log(traceback.format_exc(), "debug")
+        finally:
+            if name not in ("buzzer", "hold"):
                 self.last_planned = time.monotonic()
-                if self.jobs.empty():
-                    self._set_busy(None)
+
+    def _jog_values(self):
+        """Joystick-Werte und ob gerade gefahren werden soll."""
+        with self.jog_lock:
+            values = dict(self.jog)
+            fresh = time.monotonic() - self.jog_at < JOG_WATCHDOG
+        return values, fresh and any(abs(v) > 1e-3 for v in values.values())
 
     def _jog_loop(self):
         while True:
@@ -492,17 +534,20 @@ class Backend:
             d = self.device
             if d is None:
                 continue
-            with self.jog_lock:
-                values = dict(self.jog)
-                fresh = time.monotonic() - self.jog_at < JOG_WATCHDOG
-            active = fresh and any(abs(v) > 1e-3 for v in values.values())
+            values, active = self._jog_values()
             try:
+                # Das SDK sendet eine geplante Fahrt bis zu ~1 s nach dem Aufruf: STOP wiederholen,
+                # bis der abgebrochene Auftrag wirklich zu Ende ist.
+                with self.job_lock:
+                    if self.cancelled and (self.busy_label is not None or self.nudging):
+                        d.move.stop(settle=0)
+                        continue
                 if active:
-                    if self.busy_label is not None:
+                    if self.busy_label is not None or self.nudging:
                         continue  # während einer geplanten Fahrt kein Joystick
                     self.last_jog = time.monotonic()
                     if self.holding:
-                        self._set_holding(False)
+                        self.holding = False
                         d.move.stop(settle=0)
                     if not self.jogging and (values["pan"] or values["tilt"]):
                         self._ensure_unlocked()
@@ -513,14 +558,14 @@ class Backend:
                     d.move.joystick()          # alle Achsen 0: stoppt sofort
                     d.move.stop(settle=0)
                 now = time.monotonic()
-                if (self.hold_enabled and not active and not self.jogging and self.busy_label is None
-                        and self.jobs.empty() and now - self.last_jog >= 1.0
+                if (not active and not self.jogging and self.busy_label is None
+                        and not self.nudging and self.jobs.empty() and now - self.last_jog >= 1.0
                         and now - self.last_planned >= HOLD_INTERVAL):
                     self.last_planned = now
                     if self._hold_loop_running(d):
                         log("Halten: Loop läuft weiter", "debug")
                     else:
-                        self._nudge(d)
+                        self.jobs.put((lambda: self._nudge(d), "Halten", "hold", self.stops))
             except Exception as e:
                 self.jogging = False
                 emit("error", msg=f"Joystick: {getattr(e, 'message', None) or e}")
@@ -563,20 +608,17 @@ class Backend:
             return self.stop()
         if name == "known_poses":
             # Posen der geladenen Kamerafahrt (von der App), ergänzt eigene Speicherungen
-            for k in [k for k in self.pose_cache if k < HOLD_SLOT]:
-                del self.pose_cache[k]
+            for k in list(self.pose_cache):
+                if k < HOLD_SLOT:
+                    self.pose_cache.pop(k, None)
             for p in cmd.get("poses", []):
                 self.pose_cache[int(p["slot"])] = (float(p["pan"]), float(p["tilt"]), float(p["slide"]))
-            return
-        if name == "hold":
-            self.hold_enabled = bool(cmd.get("enabled", True))
             return
         if name == "jog":
             with self.jog_lock:
                 self.jog = {k: max(-1.0, min(1.0, float(cmd.get(k, 0.0)))) for k in ("pan", "tilt", "slide")}
                 self.jog_at = time.monotonic()
             return
-        self.cancel.clear()
         jobs = {
             "discover": (self.discover, "Suche Geräte"),
             "connect": (self.connect, "Verbinde"),
@@ -605,15 +647,10 @@ class Backend:
             emit("error", msg=f"Unbekannter Befehl: {name}")
             return
         fn, label = jobs[name]
-        self.jobs.put((lambda: fn(cmd), label, name))
+        self.jobs.put((lambda: fn(cmd), label, name, self.stops))
 
     def stop(self):
-        self.cancel.set()
-        while not self.jobs.empty():
-            try:
-                self.jobs.get_nowait()
-            except queue.Empty:
-                break
+        self.stops += 1   # laufender Auftrag bricht ab, wartende werden übersprungen
         with self.jog_lock:
             self.jog = {"pan": 0.0, "tilt": 0.0, "slide": 0.0}
         self.looping = False
@@ -623,7 +660,7 @@ class Backend:
                 d.move.stop(settle=0.5)
             except Exception as e:
                 emit("error", msg=f"Stop: {e}")
-        self._set_holding(False)
+        self.holding = False
         log("STOP")
         emit("stopped")
 
@@ -743,11 +780,13 @@ class Backend:
         """Schritt 1: Gimbal zentrieren und die Pan-Mitte messen."""
         d = self._need_device()
         self._ensure_unlocked()
+        if self.cancelled:
+            return
         log("Referenz: Gimbal fährt zur Mitte …")
         d.gimbal.recenter()
         time.sleep(1.0)
         pos = self._settle(d, timeout=20.0)
-        if self.cancel.is_set() or pos[0] is None:
+        if self.cancelled or pos[0] is None:
             log("Referenz abgebrochen", "warning")
             return
         self._pan_ref = pos[0]
@@ -763,20 +802,21 @@ class Backend:
             self._pan_ref = float(cmd["pan"])
         else:
             self.reference_center({})
-            if self.cancel.is_set() or getattr(self, "_pan_ref", None) is None:
+            if self.cancelled or getattr(self, "_pan_ref", None) is None:
                 return
         self.reference_mark({})
 
     def reference_assume(self, cmd):
         """Beim Start nach dem Parken: die aktuelle Position ist die Referenz
-        (Gimbal-Mitte, Slider-Mitte). Keine Bewegung, keine Rückfrage."""
+        (Gimbal-Mitte, Slider-Mitte) abzüglich des Restfehlers beim Parken.
+        Keine Bewegung, keine Rückfrage."""
         d = self._need_device()
         d.refresh()
         pos = self._settle(d, timeout=5.0)
         if pos[0] is None or pos[2] is None:
             raise RuntimeError("Position wird nicht gemeldet")
         self._pan_ref = pos[0]
-        ref = {"pan": pos[0], "slide": pos[2]}
+        ref = {"pan": pos[0], "slide": pos[2] - float(cmd.get("slide_offset", 0.0))}
         log(f"Geparkte Position als Referenz übernommen (Pan {ref['pan']:.1f}°, Slider {ref['slide']:.1f} cm)")
         emit("reference", assumed=True, **ref)
 
@@ -794,11 +834,13 @@ class Backend:
         """Parken vor dem Ausschalten: Gimbal zentrieren, Slider in die Mitte."""
         d = self._need_device()
         self._ensure_unlocked()
+        if self.cancelled:
+            return
         log("Parken: Gimbal fährt zur Mitte …")
         d.gimbal.recenter()
         time.sleep(1.0)
         self._settle(d, timeout=20.0)
-        if self.cancel.is_set():
+        if self.cancelled:
             return
         if cmd.get("slide") is not None:
             log("Parken: Slider fährt in die Mitte …")
@@ -811,8 +853,11 @@ class Backend:
             log("Parken: Gimbal gesperrt")
         except Exception as e:
             log(f"Gimbal konnte nicht gesperrt werden: {getattr(e, 'message', None) or e}", "warning")
+        pos = self._settle(d, timeout=5.0)
+        if self.cancelled:
+            return
         log("Geparkt")
-        emit("parked")
+        emit("parked", slide=pos[2])   # die App merkt sich den Restfehler zur Mitte
 
     def reference_mark(self, cmd):
         """Schritt 2: Slider steht an der Markierung – Position übernehmen."""
@@ -859,7 +904,8 @@ class Backend:
         d.refresh()
         time.sleep(0.3)
         pose = d.status.pose
-        emit("stored", slot=slot, ok=bool(ok),
+        emit("stored", slot=slot, ok=bool(ok), move=cmd.get("move"),
+             restored=cmd.get("restored", False), by_reference=cmd.get("by_reference", False),
              pan=num(pose.pan_deg), tilt=num(pose.tilt_deg), slide=num(pose.slide_cm))
         if not ok:
             emit("error", msg=f"Gerät hat Slot {slot} nicht gespeichert")
@@ -887,7 +933,7 @@ class Backend:
 
         end = time.monotonic() + timeout
         last, still_since = snapshot(), time.monotonic()
-        while time.monotonic() < end and not self.cancel.is_set():
+        while time.monotonic() < end and not self.cancelled:
             time.sleep(0.1)
             now = snapshot()
             moved = any(a is not None and b is not None and abs(a - b) > 0.05
@@ -907,11 +953,13 @@ class Backend:
 
     def _move(self, slot, chain, style, start=None, target=None):
         d = self.device
-        if self.cancel.is_set():
+        if self.cancelled:
             return False
         self._ensure_unlocked()
+        if self.cancelled:
+            return False
         result = self._poses(d, "move_to", slot, chain=chain, style=style, start=start, timeout=MOVE_TIMEOUT)
-        if self.cancel.is_set():
+        if self.cancelled:
             return False
         if result.is_success:
             # Auch bei Erfolg den Nachlauf abwarten, damit die nächste Fahrt
@@ -927,7 +975,7 @@ class Backend:
 
         log(f"Keyframe {slot + 1}: Gerät meldet fertig, eine Achse läuft evtl. noch nach – warte …", "debug")
         pos = self._settle(d)
-        if self.cancel.is_set():
+        if self.cancelled:
             return False
         off = self._offsets(pos, target)
         pan_tilt_ok = all(off[k] is None or off[k] <= POSE_TOL_DEG for k in ("pan", "tilt"))
@@ -984,7 +1032,7 @@ class Backend:
         last_pos, last_move = None, time.monotonic()
         min_speed = {a: RESTORE_MIN_SPEED for a in axes}
         try:
-            while not self.cancel.is_set():
+            while not self.cancelled:
                 check_time()
                 err = errors()
                 speeds = {}
@@ -1007,7 +1055,7 @@ class Backend:
                 time.sleep(JOG_INTERVAL)
         finally:
             d.move.stop(settle=1.0)
-        if self.cancel.is_set():
+        if self.cancelled:
             return False
 
         # --- Stufe 2: Feinpositionierung mit Impulsen ---
@@ -1016,7 +1064,7 @@ class Backend:
         for step in range(RESTORE_FINE_STEPS):
             check_time()
             before = self._settle(d, timeout=8.0)
-            if self.cancel.is_set():
+            if self.cancelled:
                 return False
             err = errors(before)
             todo = {a: e for a, e in err.items() if abs(e) > tol[a]}
@@ -1033,7 +1081,7 @@ class Backend:
                 f"{a} {todo[a]:+.2f} ({durations[a]:.2f} s)" for a in todo), "debug")
             t0 = time.monotonic()
             try:
-                while not self.cancel.is_set():
+                while not self.cancelled:
                     elapsed = time.monotonic() - t0
                     active = {a: math.copysign(speed[a], todo[a]) for a in todo if elapsed < durations[a]}
                     if not active:
@@ -1042,7 +1090,7 @@ class Backend:
                     time.sleep(0.05)
             finally:
                 d.move.stop(settle=0.5)
-            if self.cancel.is_set():
+            if self.cancelled:
                 return False
             after = self._settle(d, timeout=8.0)
             moved = {a: abs(errors(before)[a] - errors(after)[a]) for a in todo}
@@ -1084,7 +1132,7 @@ class Backend:
         # Keyframe 1 steht (Auswahl einer Kamerafahrt fährt den Anfang an).
         order = list(reversed(frames)) if cmd.get("reverse") else frames
         for i, kf in enumerate(order):
-            if self.cancel.is_set():
+            if self.cancelled:
                 log("Wiederherstellen abgebrochen", "warning")
                 return
             slot = int(kf["slot"])
@@ -1100,7 +1148,8 @@ class Backend:
             if not self._drive_to(d, target, max_speed):
                 log("Wiederherstellen abgebrochen", "warning")
                 return
-            self.store({"slot": slot})
+            self.store({"slot": slot, "move": cmd.get("move"), "restored": True,
+                        "by_reference": ref is not None})
         log(f"{len(frames)} Keyframes wiederhergestellt")
         emit("restored", count=len(frames), move=cmd.get("move"))
 
@@ -1126,15 +1175,15 @@ class Backend:
             log("Loop: fahre zuerst zum ersten Keyframe")
             if not self._move(first, chain=False, style=style, target=cmd.get("first_target")):
                 return
-        if self.cancel.is_set():
-            return
         self._ensure_unlocked()
+        if self.cancelled:
+            return
         self._poses(d, "start_move_to", last, start=first, style=self._style(cmd, loop=True))
         self.looping = True
         log(f"Loop läuft: Keyframe {first + 1} ↔ {last + 1} (Stop beendet)")
         emit("busy", busy=True, label="Loop", looping=True)
         # Der Worker bleibt bis Stop belegt, damit keine anderen Fahrten dazwischenkommen.
-        while self.looping and not self.cancel.is_set() and self.device is d:
+        while self.looping and not self.cancelled and self.device is d:
             time.sleep(0.1)
         self.looping = False
 
@@ -1150,14 +1199,14 @@ class Backend:
             log("Loop: fahre zuerst zum ersten Keyframe")
             if not self._move(first, chain=False, style=style, target=targets.get(first)):
                 return
-        if self.cancel.is_set():
+        if self.cancelled:
             return
         self.looping = True
         emit("busy", busy=True, label="Loop", looping=True)
         log(f"Loop im Kreis: Keyframe {first + 1} → {last + 1}, direkt zurück zu {first + 1} (Stop beendet)")
         rounds = 0
         try:
-            while self.looping and not self.cancel.is_set():
+            while self.looping and not self.cancelled:
                 if smooth:
                     ok = self._move(last, chain=True, style=style, target=targets.get(last))
                 else:
@@ -1166,7 +1215,7 @@ class Backend:
                         if not self._move(slot, chain=False, style=style, target=targets.get(slot)):
                             ok = False
                             break
-                if not ok or self.cancel.is_set():
+                if not ok or self.cancelled:
                     break
                 if not self._move(first, chain=False, style=style, target=targets.get(first)):
                     break
@@ -1184,13 +1233,14 @@ class Backend:
     def recenter(self, cmd):
         d = self._need_device()
         self._ensure_unlocked()
+        if self.cancelled:
+            return
         d.gimbal.recenter()
 
     def focus_setup(self, cmd):
         d = self._need_device()
         log("Fokusmotor: Objektiv wird einmal von Ende zu Ende gedreht (10–25 s) …")
         d.focus.setup()
-        self._focus_ready = True
         log("Fokusmotor bereit")
 
     def shutdown(self):

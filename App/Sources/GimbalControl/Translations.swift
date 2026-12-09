@@ -40,8 +40,8 @@ enum Translations {
 
         // MARK: Backend-Prozess
         "Backend beendet (Code {}).": "Backend stopped (code {}).",
-        " macOS hat den Bluetooth-Zugriff verweigert: Systemeinstellungen → Datenschutz & Sicherheit → Bluetooth → schwenkwerk erlauben.":
-            " macOS denied Bluetooth access: System Settings → Privacy & Security → Bluetooth → allow schwenkwerk.",
+        "macOS hat den Bluetooth-Zugriff verweigert: Systemeinstellungen → Datenschutz & Sicherheit → Bluetooth → schwenkwerk erlauben.":
+            "macOS denied Bluetooth access: System Settings → Privacy & Security → Bluetooth → allow schwenkwerk.",
         "Verbinde automatisch mit den zuletzt benutzten Geräten …": "Connecting automatically to the last used devices …",
         "rig_backend.py nicht gefunden": "rig_backend.py not found",
         "Python konnte nicht gestartet werden ({}): {}": "Python could not be started ({}): {}",
@@ -133,8 +133,6 @@ enum Translations {
         "schwenkwerk – Einstellungen": "schwenkwerk – Settings",
         "Sprache": "Language",
         "Deutsch (German)": "Deutsch (German)",
-        "Die Sprache wechselt sofort. Bereits geschriebene Protokollzeilen bleiben in ihrer Sprache.":
-            "The language changes immediately. Log lines already written stay in their language.",
 
         // MARK: Hauptfenster
         "Neue Kamerafahrt": "New Camera Move",
@@ -325,7 +323,6 @@ enum Translations {
         "Halten: {}": "Hold: {}",
         "Halte-Slots: {}": "Hold slots: {}",
         "Halten: Loop läuft weiter": "Hold: loop keeps running",
-        "Halten beendet": "Hold ended",
         "Joystick: {}": "Joystick: {}",
         "Suche Geräte": "Searching devices",
         "Verbinde": "Connecting",
@@ -400,7 +397,6 @@ enum Translations {
         "edelkrone SDK nicht gefunden: {}": "edelkrone SDK not found: {}",
         "Befehl fehlerhaft: {}": "Invalid command: {}",
         "Wiederherstellen": "Restoring",
-        "Halten beenden": "Ending hold",
         "Keyframe {} → {}": "Keyframe {} → {}",
     ]
 }

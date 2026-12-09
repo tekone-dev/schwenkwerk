@@ -65,7 +65,6 @@ PLAY_IDLE = 0x0E4A22
 LOOP_IDLE = 0x123A73
 LOOP_ON = 0x1F6FDD
 WHITE = 0xFFFFFF
-GREY_TEXT = 0x9A9A9A
 
 # Gemeinsamer Anfang aller Ausdrücke: Status lesen, veraltete Daten erkennen
 STATUS_PRELUDE = (

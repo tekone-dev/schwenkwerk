@@ -7,7 +7,6 @@ final class Backend {
 
     private var process: Process?
     private var stdin: FileHandle?
-    private var buffer = Data()
     private var stderrTail = ""
     private let queue = DispatchQueue(label: "backend.write")
 
@@ -15,6 +14,7 @@ final class Backend {
 
     func start(python: String, script: URL, simulate: Bool) throws {
         stop()
+        stderrTail = ""
         let p = Process()
         p.executableURL = URL(fileURLWithPath: (python as NSString).expandingTildeInPath)
         // -I: isolierter Modus, keine Module aus dem Arbeitsverzeichnis
@@ -31,15 +31,19 @@ final class Backend {
         p.standardInput = inPipe
         p.standardOutput = outPipe
         p.standardError = errPipe
+        // Schreiben an ein beendetes Backend wirft einen Fehler, statt die App zu beenden (SIGPIPE)
+        _ = fcntl(inPipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
 
+        var buffer = Data()
         outPipe.fileHandleForReading.readabilityHandler = { [weak self] h in
             let data = h.availableData
-            guard !data.isEmpty else { return }
-            self?.consume(data)
+            guard !data.isEmpty else { h.readabilityHandler = nil; return }   // Ende: sonst Endlosaufruf
+            self?.consume(data, &buffer)
         }
         errPipe.fileHandleForReading.readabilityHandler = { [weak self] h in
             let data = h.availableData
-            guard !data.isEmpty, let s = String(data: data, encoding: .utf8) else { return }
+            guard !data.isEmpty else { h.readabilityHandler = nil; return }
+            let s = String(decoding: data, as: UTF8.self)
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.stderrTail = String((self.stderrTail + s).suffix(2000))
@@ -49,6 +53,7 @@ final class Backend {
         p.terminationHandler = { [weak self] proc in
             DispatchQueue.main.async {
                 guard let self else { return }
+                if self.process === proc { self.stdin = nil }
                 self.onExit?(proc.terminationStatus, self.stderrTail)
             }
         }
@@ -77,7 +82,7 @@ final class Backend {
         if p.isRunning { p.terminate() }
     }
 
-    private func consume(_ data: Data) {
+    private func consume(_ data: Data, _ buffer: inout Data) {
         buffer.append(data)
         while let nl = buffer.firstIndex(of: 0x0A) {
             let line = buffer.subdata(in: buffer.startIndex..<nl)

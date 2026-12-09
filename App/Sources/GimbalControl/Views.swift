@@ -85,16 +85,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppShell.shared.debugQuitAnswer = nil
             switch answer {
             case .alertFirstButtonReturn:
+                m.park()   // stoppt zuerst: onParked erst danach setzen
                 parking = true
-                m.onParked = {
-                    m.onParked = nil
-                    NSApp.reply(toApplicationShouldTerminate: true)
-                }
                 // Sicherheitsnetz: nach 3 Minuten trotzdem beenden
-                DispatchQueue.main.asyncAfter(deadline: .now() + 180) {
-                    if m.onParked != nil { m.onParked = nil; NSApp.reply(toApplicationShouldTerminate: true) }
+                let timeout = DispatchWorkItem { m.onParked?(true) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 180, execute: timeout)
+                m.onParked = { parked in   // false (STOP oder Fehler): App bleibt offen
+                    timeout.cancel()
+                    m.onParked = nil
+                    self.parking = false
+                    NSApp.reply(toApplicationShouldTerminate: parked)
                 }
-                m.park()
                 return .terminateLater
             case .alertSecondButtonReturn:
                 m.parkedAtQuit = false
@@ -332,8 +333,6 @@ struct ManualPanel: View {
         default: return "battery.100"
         }
     }
-
-    // grobe Anzeige (SliderPLUS v6 Länge unbekannt: 0–100 cm skaliert)
 }
 
 /// Abschnitt mit farbiger Kopfzeile (Symbol, Titel, Zusatz rechts) und Inhalt.

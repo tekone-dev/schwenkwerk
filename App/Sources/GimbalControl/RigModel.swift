@@ -17,7 +17,7 @@ struct Keyframe: Identifiable, Codable, Equatable {
 struct RigReference { let pan: Double; let slide: Double }
 
 /// Eine Kamerafahrt: Name und ihre Keyframes. Auf dem Gerät ist immer nur
-/// eine Kamerafahrt gespeichert (Slots 0–11); beim Auswählen wird sie geladen.
+/// eine Kamerafahrt gespeichert (Slots 0–8); beim Auswählen wird sie geladen.
 struct CameraMove: Identifiable, Codable, Equatable {
     var id = UUID()
     var name: String
@@ -61,8 +61,10 @@ final class RigModel: ObservableObject {
     @AppStorage("muteBuzzer") var muteBuzzer = false
     /// Welche Kamerafahrt gerade in den Slots des Geräts liegt
     @AppStorage("deviceMoveID") var deviceMoveID = ""
-    /// Beim letzten Beenden geparkt (Gimbal-Mitte, Slider-Mitte)
+    /// Geparkt (Gimbal-Mitte, Slider-Mitte) und seitdem nicht bewegt
     @AppStorage("parkedAtQuit") var parkedAtQuit = false
+    /// Restabstand des Sliders zur Mitte beim Parken (cm)
+    @AppStorage("parkedSlideOffset") var parkedSlideOffset = 0.0
     /// Halber Verfahrweg des Sliders für das Schienen-Symbol (cm)
     @AppStorage("sliderHalfTravel") var sliderHalfTravel = 40.0
     /// Fernsteuerung (HTTP, z. B. für Bitfocus Companion)
@@ -113,7 +115,6 @@ final class RigModel: ObservableObject {
     @Published var pan: Double?
     @Published var tilt: Double?
     @Published var slide: Double?
-    @Published var activity = ""
     @Published var battery: Double?
     @Published var gimbalConnected: Bool?
     @Published var gimbalLocked: Bool?
@@ -138,13 +139,15 @@ final class RigModel: ObservableObject {
     private var pendingLoadMoveID: UUID?
     /// Nach dem Laden direkt abspielen
     private var playAfterLoad = false
+    /// Gewählte Fahrt laden, sobald die gestoppte Anlage frei ist
+    private var loadWhenIdle = false
     @Published var showRestoreSheet = false
     @Published var showConnect = false
     @Published var connecting = false
     /// Referenz der aktuellen Verbindung (nur gültig, solange die Geräte an bleiben)
     @Published var reference: RigReference?
-    /// Slots, die in dieser Verbindung gespeichert oder wiederhergestellt wurden
-    @Published var freshSlots: Set<Int> = []
+    /// Keyframes, die in dieser Verbindung gespeichert oder wiederhergestellt wurden
+    @Published var freshKeyframes: Set<UUID> = []
     /// Pan-Mitte aus Schritt 1 des Referenz-Assistenten
     @Published var pendingPanRef: Double?
     @Published var showReferenceWizard = false
@@ -157,7 +160,7 @@ final class RigModel: ObservableObject {
     @Published private var pendingStoreSlot: Int?
 
     init() {
-        // Slot-Aufteilung 3: Keyframes auf Geräte-Slot 0–9, Slot 10 für den Halte-Impuls.
+        // Slot-Aufteilung 3: Keyframes auf Geräte-Slot 0–8, 9 bleibt frei, 10/11 für den Halte-Modus.
         // Eine Fahrt aus einer älteren Aufteilung gilt als nicht geladen.
         if UserDefaults.standard.integer(forKey: "slotLayout") < 3 {
             UserDefaults.standard.set("", forKey: "deviceMoveID")
@@ -172,10 +175,15 @@ final class RigModel: ObservableObject {
             self.busy = false
             self.looping = false
             self.playing = false
+            self.connecting = false
+            self.pendingStoreSlot = nil
+            self.loadingMoveID = nil
+            self.loadWhenIdle = false
+            self.onParked?(true)
             if code != 0 {
                 var msg = tr("Backend beendet (Code \(code)).")
                 if code == 134 || code == 6 {
-                    msg += " macOS hat den Bluetooth-Zugriff verweigert: Systemeinstellungen → Datenschutz & Sicherheit → Bluetooth → schwenkwerk erlauben."
+                    msg += " " + tr("macOS hat den Bluetooth-Zugriff verweigert: Systemeinstellungen → Datenschutz & Sicherheit → Bluetooth → schwenkwerk erlauben.")
                 }
                 self.lastError = msg
                 self.addLog("error", msg + (err.isEmpty ? "" : "\n" + err))
@@ -242,7 +250,11 @@ final class RigModel: ObservableObject {
         backend.stop()
     }
 
+    /// Befehle, nach denen die geparkte Position noch gilt
+    private static let keepsParked: Set<String> = ["connect", "disconnect", "discover", "buzzer", "known_poses", "reference_assume"]
+
     private func send(_ cmd: String, _ args: [String: Any] = [:]) {
+        if !Self.keepsParked.contains(cmd) { parkedAtQuit = false }
         if !backend.isRunning { startBackend() }
         var c = args
         c["cmd"] = cmd
@@ -266,21 +278,17 @@ final class RigModel: ObservableObject {
 
     func disconnect() { send("disconnect") }
 
-    func restartBackend() {
-        backend.stop()
-        connected = false
-        startBackend()
-    }
-
     // MARK: Bewegung
 
     func stop() {
         pendingLoadMoveID = nil
         playAfterLoad = false
-        jogState = [:]
+        loadWhenIdle = false
+        releaseAllJog()
         playing = false
         looping = false
         backend.send(["cmd": "stop"])
+        onParked?(false)
     }
 
     /// Achsen, die gerade per Maus (nicht Tastatur) gefahren werden.
@@ -329,6 +337,7 @@ final class RigModel: ObservableObject {
 
     private func sendJog() {
         guard connected else { return }
+        if !jogState.isEmpty { parkedAtQuit = false }
         let s = jogSpeed
         backend.send(["cmd": "jog",
                       "pan": (jogState[.pan] ?? 0) * s,
@@ -339,11 +348,6 @@ final class RigModel: ObservableObject {
     func setBuzzer(on: Bool) {
         if muteBuzzer == !on { return }
         muteBuzzer = !on
-        if connected { send("buzzer", ["muted": muteBuzzer]) }
-    }
-
-    func toggleBuzzer() {
-        muteBuzzer.toggle()
         if connected { send("buzzer", ["muted": muteBuzzer]) }
     }
 
@@ -377,13 +381,13 @@ final class RigModel: ObservableObject {
         guard canAddKeyframe, claimDevice() else { return }
         let slot = keyframes.count
         pendingStoreSlot = slot
-        send("store", ["slot": slot])
+        send("store", ["slot": slot, "move": selectedMoveID?.uuidString ?? ""])
     }
 
     func rerecord(_ kf: Keyframe) {
         guard connected, !busy, claimDevice() else { return }
         pendingStoreSlot = kf.slot
-        send("store", ["slot": kf.slot])
+        send("store", ["slot": kf.slot, "move": selectedMoveID?.uuidString ?? ""])
     }
 
     /// Keyframe in der Reihenfolge verschieben (delta −1 = nach oben, +1 = nach unten).
@@ -404,7 +408,6 @@ final class RigModel: ObservableObject {
         if i == keyframes.count - 1 {
             // Letzter Keyframe: auf dem Gerät direkt löschen (dahinter liegt nichts)
             if connected && deviceMoveID == selectedMoveID?.uuidString { send("clear", ["slot": kf.slot]) }
-            freshSlots.remove(kf.slot)
             keyframes = list
             addLog("info", tr("Keyframe \(i + 1) gelöscht"))
             return
@@ -416,9 +419,7 @@ final class RigModel: ObservableObject {
     /// gilt sie danach als nicht geladen (das Gerät löscht ab dem ersten geänderten Slot
     /// alles dahinter mit); beim nächsten Auswählen/Play lädt die App sie neu.
     private func applyKeyframeEdit(_ list: [Keyframe], firstChanged: Int, what: String) {
-        let oldFresh = Dictionary(uniqueKeysWithValues: keyframes.map { ($0.id, freshSlots.contains($0.slot)) })
         let renumbered = list.enumerated().map { i, k -> Keyframe in var k = k; k.slot = i; return k }
-        freshSlots = Set(renumbered.filter { oldFresh[$0.id] == true }.map(\.slot))
         let wasOnDevice = deviceMoveID == selectedMoveID?.uuidString
         keyframes = renumbered
         if wasOnDevice {
@@ -428,12 +429,6 @@ final class RigModel: ObservableObject {
         } else {
             addLog("info", what)
         }
-    }
-
-    func deleteLast() {
-        guard let last = keyframes.last else { return }
-        if connected && deviceMoveID == selectedMoveID?.uuidString { send("clear", ["slot": last.slot]) }
-        keyframes.removeLast()
     }
 
     func deleteAll() {
@@ -490,7 +485,6 @@ final class RigModel: ObservableObject {
 
     // MARK: Referenz
 
-    /// Rechnet Keyframes dieser Verbindung relativ zur gemessenen Referenz um.
     /// Nur Debug: Referenz mit bekannten Werten setzen (Verbund und Gimbal blieben an).
     func setReferenceDirect(pan: Double, slide: Double) {
         reference = RigReference(pan: pan, slide: slide)
@@ -498,17 +492,19 @@ final class RigModel: ObservableObject {
         addLog("info", String(format: tr("Referenz gesetzt (Debug): Gimbal-Mitte Pan %.1f°, Slider-Mitte %.1f cm"), pan, slide))
     }
 
+    /// Rechnet Keyframes dieser Verbindung relativ zur gemessenen Referenz um.
     private func applyReference() {
-        guard let ref = reference else { return }
-        for i in keyframes.indices where freshSlots.contains(keyframes[i].slot) {
-            if let p = keyframes[i].pan { keyframes[i].relPan = p - ref.pan }
-            if let s = keyframes[i].slide { keyframes[i].relSlide = s - ref.slide }
+        for i in keyframes.indices where freshKeyframes.contains(keyframes[i].id) {
+            keyframes[i] = withReference(keyframes[i])
         }
     }
 
-    /// Keyframes dieser Verbindung ohne Referenz: nach dem Ausschalten nicht sicher wiederherstellbar.
-    var needsReference: Bool {
-        connected && reference == nil && keyframes.contains { freshSlots.contains($0.slot) && !$0.hasReference }
+    private func withReference(_ kf: Keyframe) -> Keyframe {
+        guard let ref = reference else { return kf }
+        var k = kf
+        if let p = k.pan { k.relPan = p - ref.pan }
+        if let s = k.slide { k.relSlide = s - ref.slide }
+        return k
     }
 
     var allHaveReference: Bool { !keyframes.isEmpty && keyframes.allSatisfy(\.hasReference) }
@@ -543,14 +539,13 @@ final class RigModel: ObservableObject {
     }
 
     /// Parken vor dem Ausschalten: Gimbal-Mitte, Slider-Mitte.
-    var onParked: (() -> Void)?
+    /// Parken beendet (true) oder abgebrochen/fehlgeschlagen (false)
+    var onParked: ((Bool) -> Void)?
     var canPark: Bool { connected && reference != nil }
     func park() {
-        guard connected, let r = reference else { onParked?(); return }
+        guard connected, let r = reference else { return }
         stop()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
-            self?.send("park", ["slide": r.slide, "speed": 0.3])
-        }
+        send("park", ["slide": r.slide, "speed": 0.3])
     }
 
     /// Referenz-Assistent Schritt 2: Slider steht an der Markierung.
@@ -602,9 +597,8 @@ final class RigModel: ObservableObject {
         case .firstKeyframe: addLog("info", String(format: tr("Stelle %d Keyframes wieder her (Pan-Versatz %+.1f°)"), keyframes.count, offset))
         case .absolute: addLog("info", tr("Stelle \(keyframes.count) Keyframes absolut wieder her"))
         }
-        // Die wiederhergestellten Keyframes gehören danach zu dieser Verbindung.
-        freshSlots.formUnion(keyframes.map(\.slot))
         loadingMoveID = selectedMoveID
+        deviceMoveID = ""   // bis alle Keyframes gespeichert sind, liegt keine Fahrt vollständig auf dem Gerät
         var args: [String: Any] = ["keyframes": list, "pan_offset": offset,
                                    "speed": min(0.4, max(0.1, jogSpeed)),
                                    "reverse": reverse,
@@ -686,7 +680,6 @@ final class RigModel: ObservableObject {
             pan = e["pan"] as? Double
             tilt = e["tilt"] as? Double
             slide = e["slide"] as? Double
-            activity = e["activity"] as? String ?? ""
             battery = e["battery"] as? Double
             gimbalConnected = e["gimbal_connected"] as? Bool
             gimbalLocked = e["gimbal_locked"] as? Bool
@@ -717,11 +710,11 @@ final class RigModel: ObservableObject {
             showConnect = false
             reference = nil
             pendingPanRef = nil
-            freshSlots = []
+            freshKeyframes = []
             if let mac = e["mac"] as? String, !simulate { lastHeadMac = mac }
             if parkedAtQuit {
                 // Beim letzten Beenden geparkt: Position ohne Bewegung als Referenz übernehmen
-                send("reference_assume")
+                send("reference_assume", ["slide_offset": parkedSlideOffset])
             }
             deviceName = e["name"] as? String ?? ""
             layout = e["layout"] as? String ?? ""
@@ -739,23 +732,27 @@ final class RigModel: ObservableObject {
         case "busy":
             busy = e["busy"] as? Bool ?? false
             busyLabel = (e["label"] as? String).map(tr)
-            if !busy { playing = false; looping = false; loadingMoveID = nil }
-        case "stored":
-            let slot = e["slot"] as? Int ?? -1
-            let ok = e["ok"] as? Bool ?? false
-            guard ok else { pendingStoreSlot = nil; return }
-            let kf = Keyframe(slot: slot, pan: e["pan"] as? Double, tilt: e["tilt"] as? Double, slide: e["slide"] as? Double)
-            if let i = keyframes.firstIndex(where: { $0.slot == slot }) {
-                keyframes[i] = Keyframe(id: keyframes[i].id, slot: slot, pan: kf.pan, tilt: kf.tilt, slide: kf.slide,
-                                    relPan: keyframes[i].relPan, relSlide: keyframes[i].relSlide)
-                addLog("info", tr("Keyframe \(slot + 1) neu gesetzt"))
-            } else {
-                keyframes.append(kf)
-                addLog("info", tr("Keyframe \(slot + 1) gespeichert"))
+            if !busy {
+                playing = false; looping = false; loadingMoveID = nil
+                if loadWhenIdle { loadWhenIdle = false; loadSelectedMove(thenPlay: false) }
             }
+        case "stored":
             pendingStoreSlot = nil
-            freshSlots.insert(slot)
-            applyReference()
+            let slot = e["slot"] as? Int ?? -1
+            // Nicht unbedingt die gewählte Fahrt: die Meldung kann nach einem Wechsel eintreffen
+            guard e["ok"] as? Bool == true,
+                  let mi = moves.firstIndex(where: { $0.id.uuidString == e["move"] as? String }) else { return }
+            var list = moves[mi].keyframes
+            let i = list.firstIndex { $0.slot == slot }
+            var kf = Keyframe(slot: slot, pan: e["pan"] as? Double, tilt: e["tilt"] as? Double, slide: e["slide"] as? Double)
+            if let i { kf.id = list[i].id }
+            if let i, e["restored"] as? Bool == true { kf.relPan = list[i].relPan; kf.relSlide = list[i].relSlide }
+            // Über die Referenz geladen: Abstände behalten, sonst wandert der Keyframe bei jedem Laden
+            if e["by_reference"] as? Bool != true { kf = withReference(kf) }
+            if let i { list[i] = kf } else { list.append(kf) }
+            freshKeyframes.insert(kf.id)
+            if moves[mi].id == selectedMoveID { keyframes = list } else { moves[mi].keyframes = list }
+            addLog("info", i == nil ? tr("Keyframe \(slot + 1) gespeichert") : tr("Keyframe \(slot + 1) neu gesetzt"))
         case "reference_pan":
             pendingPanRef = e["pan"] as? Double
         case "reference":
@@ -763,7 +760,6 @@ final class RigModel: ObservableObject {
                 reference = RigReference(pan: p, slide: s)
                 pendingPanRef = p
                 applyReference()
-                if (e["assumed"] as? Bool) != true { parkedAtQuit = false }
                 if let id = pendingLoadMoveID, id == selectedMoveID {
                     pendingLoadMoveID = nil
                     showReferenceWizard = false
@@ -787,17 +783,21 @@ final class RigModel: ObservableObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.play() }
             }
         case "parked":
-            parkedAtQuit = true
-            onParked?()
+            if let s = e["slide"] as? Double, let r = reference {
+                parkedSlideOffset = s - r.slide
+                parkedAtQuit = true
+            }
+            onParked?(true)
         case "finished":
             playing = false
         case "stopped":
+            pendingStoreSlot = nil
             playing = false
             looping = false
         case "error":
             pendingStoreSlot = nil
             playAfterLoad = false
-            onParked?()
+            if e["job"] as? String == "park" { onParked?(false) }
             if connecting && !connected {
                 connecting = false
                 showConnect = true
@@ -826,7 +826,7 @@ final class RigModel: ObservableObject {
         Self.appendLogFile(level, text)
     }
 
-    /// Protokoll zusätzlich in ~/Library/Logs/GimbalControl/GimbalControl.log
+    /// Protokoll zusätzlich in ~/Library/Logs/schwenkwerk/schwenkwerk.log
     /// (wird beim Start ab 1 MB neu begonnen).
     private static let logFileURL: URL = {
         let dir = FileManager.default.homeDirectoryForCurrentUser
@@ -1102,11 +1102,13 @@ final class RigModel: ObservableObject {
     /// und fährt den ersten Keyframe an.
     func selectMove(_ id: UUID, drive: Bool = true) {
         guard moves.contains(where: { $0.id == id }) else { return }
-        if busy && drive { stop() }
+        let wasBusy = busy
+        if wasBusy && drive { stop() }
         releaseAllJog()
         selectedMoveID = id
         keyframes = moves.first { $0.id == id }?.keyframes ?? []
-        if drive { loadSelectedMove(thenPlay: false) }
+        loadWhenIdle = drive && wasBusy
+        if drive && !wasBusy { loadSelectedMove(thenPlay: false) }
     }
 
     /// Bringt die gewählte Kamerafahrt aufs Gerät und fährt Keyframe 1 an.
