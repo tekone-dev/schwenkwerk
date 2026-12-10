@@ -26,6 +26,8 @@ import time
 import traceback
 
 SIMULATE = "--simulate" in sys.argv
+SLIDER_SILENT = ("Der Slider antwortet dem Gimbal Module nicht. Gimbal Module und Slider "
+                 "aus- und wieder einschalten, dann erneut verbinden.")
 
 JOG_INTERVAL = 0.1        # Joystick-Befehl alle 100 ms wiederholen (SDK-Vorgabe)
 JOG_WATCHDOG = 0.4        # ohne Auffrischung aus der App wird gestoppt
@@ -309,6 +311,8 @@ class Backend:
         self.looping = False
         self.holding = False
         self.nudging = False                   # Halte-Auftrag läuft gerade
+        self.slider_silent = False             # Warnung „Slider antwortet nicht“ schon gezeigt
+        self.has_slide = False                 # Layout des verbundenen Geräts hat eine Slider-Achse
         self.last_planned = time.monotonic()   # letzte geplante Fahrt / Entsperren
         self.last_jog = 0.0
         self.hold_dir = 1
@@ -405,6 +409,13 @@ class Backend:
         log(f"Halten: prüfe (bekannte Posen {sorted(k + 1 for k in list(self.pose_cache) if k < HOLD_SLOT)})", "debug")
         if gimbal is None:
             return
+        # Fällt der Slider mitten in der Sitzung aus, gleich sagen – nicht erst beim Laden.
+        silent = (getattr(d.status, "modules_responding", None) is False
+                  or self.has_slide and num(d.status.pose.slide_cm) is None)
+        if silent and not self.slider_silent:
+            log(SLIDER_SILENT, "warning")
+            emit("error", msg=SLIDER_SILENT)
+        self.slider_silent = silent
         if gimbal.is_locked or getattr(gimbal, "is_connected", None) is False:
             log(f"Halten: übersprungen (gesperrt={gimbal.is_locked}, "
                 f"verbunden={getattr(gimbal, 'is_connected', None)})", "debug")
@@ -712,8 +723,7 @@ class Backend:
             if self.device.status.modules_responding is False:
                 self.device.disconnect()
                 self.device = None
-                raise RuntimeError("Der Slider antwortet dem Gimbal Module nicht. Gimbal Module und Slider "
-                                   "aus- und wieder einschalten, dann erneut verbinden. (modules_silent)")
+                raise RuntimeError(SLIDER_SILENT + " (modules_silent)")
             self.device.poll_position(every=0.25)
         info = self.device.info
         layout = getattr(getattr(info, "layout", None), "name", None)
@@ -727,6 +737,7 @@ class Backend:
             self._clear_hold_slot(self.device)   # Rest eines abgebrochenen Halte-Impulses
         except Exception as e:
             log(f"Halte-Slots: {getattr(e, 'message', None) or e}", "debug")
+        self.has_slide = "slide" in axes
         if "slide" not in axes:
             log("Achtung: Das Layout hat keine Slider-Achse. Slider beim Verbinden als Modul angeben.", "warning")
         if getattr(info, "firmware_ok", True) is False:
@@ -821,7 +832,7 @@ class Backend:
         d.refresh()
         pos = self._settle(d, timeout=5.0)
         if pos[0] is None or pos[2] is None:
-            raise RuntimeError("Position wird nicht gemeldet")
+            raise RuntimeError("Position wird nicht gemeldet" if pos[2] is not None else SLIDER_SILENT)
         self._pan_ref = pos[0]
         ref = {"pan": pos[0], "slide": pos[2] - float(cmd.get("slide_offset", 0.0))}
         log(f"Geparkte Position als Referenz übernommen (Pan {ref['pan']:.1f}°, Slider {ref['slide']:.1f} cm)")
@@ -878,7 +889,7 @@ class Backend:
             pass
         pos = self._settle(d, timeout=10.0)
         if pos[2] is None:
-            raise RuntimeError("Slider-Position wird nicht gemeldet")
+            raise RuntimeError(SLIDER_SILENT)
         ref = {"pan": pan_ref, "slide": pos[2]}
         log(f"Referenz gemessen: Gimbal-Mitte bei Pan {ref['pan']:.1f}°, Markierung bei {ref['slide']:.1f} cm")
         emit("reference", **ref)
@@ -1028,7 +1039,8 @@ class Backend:
                 pos = (num(p.pan_deg), num(p.tilt_deg), num(p.slide_cm))
             cur = dict(zip(("pan", "tilt", "slide"), pos))
             if any(cur[a] is None for a in axes):
-                raise RuntimeError("Position wird nicht gemeldet")
+                raise RuntimeError(SLIDER_SILENT if cur["slide"] is None and "slide" in axes
+                                   else "Position wird nicht gemeldet")
             return {a: float(target[a]) - cur[a] for a in axes}
 
         def check_time():

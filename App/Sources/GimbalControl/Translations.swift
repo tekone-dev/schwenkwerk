@@ -371,7 +371,6 @@ enum Translations {
         "Gimbal konnte nicht gesperrt werden: {}": "Gimbal could not be locked: {}",
         "Geparkt": "Parked",
         "Zuerst den Gimbal zentrieren (Schritt 1)": "Center the gimbal first (step 1)",
-        "Slider-Position wird nicht gemeldet": "Slider position is not reported",
         "Referenz gemessen: Gimbal-Mitte bei Pan {}°, Markierung bei {} cm": "Reference measured: gimbal center at pan {}°, mark at {} cm",
         "Piepen aus": "Beep off",
         "Piepen an": "Beep on",

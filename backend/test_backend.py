@@ -157,6 +157,24 @@ def test_connect_without_slider_fails():
     assert "modules_silent" in next(d for e, d in events if e == "error")["msg"] and gone and b.device is None
 
 
+def test_silent_slider_is_reported_once():
+    """Slider fällt mitten in der Sitzung aus: einmal melden, Laden nennt den Slider."""
+    import types
+    b = backend()
+    real = b.device.status
+    b.device.status = types.SimpleNamespace(modules_responding=False, pose=types.SimpleNamespace(
+        pan_deg=real.pose.pan_deg, tilt_deg=real.pose.tilt_deg, slide_cm=None))
+    b.device.lock()
+    b._hold(b.device)
+    b._hold(b.device)
+    assert [d["msg"] for e, d in events if e == "error"] == [rb.SLIDER_SILENT]
+    try:
+        b._drive_to(b.device, {"pan": 0.0, "tilt": 0.0, "slide": 10.0}, 0.5)
+        assert False, "Fahrt ohne Slider-Position"
+    except RuntimeError as e:
+        assert str(e) == rb.SLIDER_SILENT
+
+
 if __name__ == "__main__":
     for test in [f for n, f in list(globals().items()) if n.startswith("test_")]:
         test()
