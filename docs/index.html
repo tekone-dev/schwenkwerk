@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>schwenkwerk – Kamerafahrten mit Gimbal und Slider vom Mac</title>
+<meta name="description" content="schwenkwerk: kostenlose Mac-App für Kamerafahrten mit edelkrone Gimbal Module (DJI RS) und SliderPLUS v6. Keyframes, Loop, Halte-Modus und Fernsteuerung per Bitfocus Companion.">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="schwenkwerk">
+<meta property="og:description" content="Mac app for camera moves with edelkrone Gimbal Module (DJI RS) and SliderPLUS v6 – keyframes, loop, hold mode, Bitfocus Companion remote control.">
+<meta property="og:image" content="https://tekone-dev.github.io/schwenkwerk/screenshots/en/main-window.jpg">
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --bg:#0b1324; --bg2:#101b33; --card:#15213d; --line:#24345a;
+  --text:#e8edf7; --muted:#9fb0cf; --accent:#2f8cff; --accent2:#5aa6ff;
+  --ok:#3ccf6e; --warn:#f2a33a; --radius:14px; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent2)}
+code{font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:.1em .4em;overflow-wrap:anywhere}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto}
+pre code{background:none;border:0;padding:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
+
+/* language switch */
+html[lang="de"] [lang="en"]:not(html),html[lang="en"] [lang="de"]:not(html){display:none!important}
+
+header{position:sticky;top:0;z-index:10;background:rgba(11,19,36,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text);text-decoration:none}
+.brand img{width:32px;height:32px}
+nav.links{display:flex;gap:20px;margin-left:auto}
+nav.links a{color:var(--muted);text-decoration:none;font-size:15px}
+nav.links a:hover{color:var(--text)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--muted);font:600 13px/1 inherit;padding:8px 10px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+@media (max-width:720px){nav.links{display:none}.lang{margin-left:auto}}
+
+section{padding:72px 0;border-bottom:1px solid var(--line)}
+h1,h2,h3{line-height:1.2;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.01em}
+h3{font-size:18px}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:720px}
+.eyebrow{color:var(--accent2);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+
+.hero{padding:64px 0 56px;background:radial-gradient(1200px 500px at 50% -10%,#1b3a73 0%,transparent 70%)}
+.hero .wrap{text-align:center}
+.hero .lead{margin:0 auto 28px}
+.hero-icon{width:96px;height:96px;margin:0 auto 20px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1f7af0}
+.btn:hover{border-color:var(--accent2)}
+.meta{display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:18px 0 40px}
+.meta span::before{content:"✓ ";color:var(--ok)}
+.shot{border-radius:12px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.hero .shot{margin:0 auto;max-width:min(960px,100%)}
+
+.video{aspect-ratio:9/16;max-width:360px;margin:28px auto 0;border:2px dashed var(--line);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:24px;background:var(--bg2)}
+.video .play{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:26px;color:var(--accent2)}
+
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+
+.split{display:grid;gap:40px;grid-template-columns:1fr 1fr;align-items:center}
+.split.rev>:first-child{order:2}
+.split>*{min-width:0}
+@media (max-width:860px){.split{grid-template-columns:1fr}.split.rev>:first-child{order:0}}
+ul.check{list-style:none;padding:0;margin:16px 0 0}
+ul.check li{padding-left:28px;position:relative;margin:8px 0;color:var(--muted)}
+ul.check li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+ul.check b{color:var(--text)}
+
+.hw{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:28px}
+.hw .card h3{margin-bottom:4px}
+
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 18px 52px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center}
+ol.steps>li b{color:var(--text)}
+.note{border-left:3px solid var(--warn);background:rgba(242,163,58,.08);padding:12px 16px;border-radius:0 10px 10px 0;color:var(--muted);margin-top:20px}
+.note b{color:var(--text)}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-top:24px}
+summary{cursor:pointer;font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+th,td{border:1px solid var(--line);padding:10px;text-align:center}
+th{background:var(--bg2);color:var(--muted);font-weight:600}
+td.stop{background:rgba(229,72,77,.18);font-weight:700}
+.tablewrap{overflow-x:auto}
+
+.safety{background:linear-gradient(180deg,#1a1410,#0b1324)}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+footer .row{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="icon.png" alt="" width="32" height="32">schwenkwerk</a>
+    <nav class="links">
+      <a href="#features"><span lang="de">Funktionen</span><span lang="en">Features</span></a>
+      <a href="#companion">Companion</a>
+      <a href="#install"><span lang="de">Installation</span><span lang="en">Install</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-set-lang="de" aria-pressed="true">DE</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <img class="hero-icon" src="icon.png" alt="schwenkwerk App-Symbol" width="96" height="96">
+    <h1>
+      <span lang="de">Kamerafahrten mit Gimbal und Slider – gesteuert vom Mac</span>
+      <span lang="en">Camera moves with gimbal and slider – controlled from your Mac</span>
+    </h1>
+    <p class="lead">
+      <span lang="de">schwenkwerk steuert das edelkrone Gimbal Module (mit DJI RS) und den SliderPLUS v6 als eine Anlage: Keyframes setzen, abspielen, im Loop fahren, Position halten und alles per Stream Deck über Bitfocus Companion auslösen.</span>
+      <span lang="en">schwenkwerk drives the edelkrone Gimbal Module (with DJI RS) and the SliderPLUS v6 as one rig: set keyframes, play them back, loop, hold a position and trigger everything from a Stream Deck via Bitfocus Companion.</span>
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/tekone-dev/schwenkwerk/releases/latest">
+        <span lang="de">Kostenlos herunterladen</span><span lang="en">Download for free</span>
+      </a>
+      <a class="btn" href="#install"><span lang="de">Installationsanleitung</span><span lang="en">Installation guide</span></a>
+    </div>
+    <div class="meta">
+      <span lang="de">kostenlos &amp; Open Source (MIT)</span><span lang="en">free &amp; open source (MIT)</span>
+      <span>macOS 14+</span>
+      <span lang="de">Apple-Chip (M1 oder neuer)</span><span lang="en">Apple silicon (M1 or later)</span>
+      <span lang="de">Deutsch &amp; Englisch</span><span lang="en">English &amp; German</span>
+    </div>
+    <img class="shot" lang="de" src="screenshots/de/hauptfenster.jpg" alt="schwenkwerk Hauptfenster mit Gimbal-, Slider- und Keyframe-Steuerung" width="1120" height="768">
+    <img class="shot" lang="en" src="screenshots/en/main-window.jpg" alt="schwenkwerk main window with gimbal, slider and keyframe controls" width="1120" height="768">
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">Demo</div>
+    <h2><span lang="de">schwenkwerk im Einsatz</span><span lang="en">schwenkwerk in action</span></h2>
+    <p class="lead" style="margin:0 auto">
+      <span lang="de">Echte Fahrt mit echter Hardware: Gimbal Module, DJI RS und SliderPLUS v6, ausgelöst vom Stream Deck.</span>
+      <span lang="en">A real move on real hardware: Gimbal Module, DJI RS and SliderPLUS v6, triggered from a Stream Deck.</span>
+    </p>
+    <!-- TODO: Platzhalter durch Link/Einbettung des öffentlichen Instagram-Posts ersetzen -->
+    <div class="video" id="demo-video">
+      <div class="play" aria-hidden="true">▶</div>
+      <strong><span lang="de">Demo-Video folgt</span><span lang="en">Demo video coming soon</span></strong>
+      <span lang="de">auf Instagram</span><span lang="en">on Instagram</span>
+    </div>
+  </div>
+</section>
+
+<section id="hardware">
+  <div class="wrap">
+    <div class="eyebrow"><span lang="de">Was du brauchst</span><span lang="en">What you need</span></div>
+    <h2><span lang="de">Hardware</span><span lang="en">Hardware</span></h2>
+    <div class="hw">
+      <div class="card"><h3>edelkrone Gimbal Module</h3><p><span lang="de">mit DJI RS Gimbal – steuert Pan und Tilt</span><span lang="en">with a DJI RS gimbal – drives pan and tilt</span></p></div>
+      <div class="card"><h3>edelkrone SliderPLUS v6</h3><p><span lang="de">Teleskop-Slider – läuft synchron mit dem Gimbal</span><span lang="en">telescopic slider – runs in sync with the gimbal</span></p></div>
+      <div class="card"><h3>Mac</h3><p><span lang="de">Apple-Chip (M1 oder neuer), macOS 14 oder neuer, Bluetooth</span><span lang="en">Apple silicon (M1 or later), macOS 14 or later, Bluetooth</span></p></div>
+      <div class="card"><h3><span lang="de">Optional</span><span lang="en">Optional</span></h3><p><span lang="de">Bitfocus Companion mit Stream Deck für die Fernsteuerung</span><span lang="en">Bitfocus Companion with a Stream Deck for remote control</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="eyebrow"><span lang="de">Funktionen</span><span lang="en">Features</span></div>
+    <h2><span lang="de">Wiederholbare Fahrten statt Handarbeit</span><span lang="en">Repeatable moves instead of manual work</span></h2>
+    <div class="grid">
+      <div class="card"><h3><span lang="de">Gemeinsame Steuerung</span><span lang="en">Unified control</span></h3><p><span lang="de">Gimbal (Pan/Tilt) und Slider zusammen per Joystick, Tastatur oder Maus.</span><span lang="en">Gimbal (pan/tilt) and slider together via joystick, keyboard or mouse.</span></p></div>
+      <div class="card"><h3><span lang="de">Kamerafahrten</span><span lang="en">Camera moves</span></h3><p><span lang="de">Mehrere Fahrten mit bis zu 9 Keyframes, sortierbar und einzeln löschbar.</span><span lang="en">Several moves with up to 9 keyframes each, reorderable and individually deletable.</span></p></div>
+      <div class="card"><h3>Play &amp; Loop</h3><p><span lang="de">Hin und zurück oder im Kreis, flüssig oder schrittweise, Tempo und Rampe stufenlos.</span><span lang="en">Back and forth or in a circle, smooth or step by step, continuous speed and ease.</span></p></div>
+      <div class="card"><h3><span lang="de">Feste Referenz</span><span lang="en">Fixed reference</span></h3><p><span lang="de">Slider-Mitte und Gimbal-Mitte als Bezugspunkt: Keyframes stimmen auch nach dem Ausschalten.</span><span lang="en">Slider center and gimbal center as reference: keyframes stay exact after power-off.</span></p></div>
+      <div class="card"><h3><span lang="de">Halte-Modus</span><span lang="en">Hold mode</span></h3><p><span lang="de">Verhindert, dass das Gimbal Module den Gimbal nach 3 Minuten Stillstand selbst sperrt.</span><span lang="en">Keeps the Gimbal Module from locking the gimbal by itself after 3 minutes at rest.</span></p></div>
+      <div class="card"><h3><span lang="de">Parken &amp; Autostart</span><span lang="en">Park &amp; autostart</span></h3><p><span lang="de">Parken beim Beenden, Start ohne Rückfrage, Menüleisten-Symbol.</span><span lang="en">Park on quit, launch without prompts, menu bar icon.</span></p></div>
+      <div class="card"><h3><span lang="de">HTTP-Fernsteuerung</span><span lang="en">HTTP remote control</span></h3><p><span lang="de">Eingebaute Schnittstelle auf Port 8090, nur aus dem lokalen Netz.</span><span lang="en">Built-in interface on port 8090, local network only.</span></p></div>
+      <div class="card"><h3><span lang="de">Zweisprachig</span><span lang="en">Bilingual</span></h3><p><span lang="de">Oberfläche auf Deutsch oder Englisch, sofort umschaltbar.</span><span lang="en">Interface in English or German, switchable instantly.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="companion">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow"><span lang="de">Studioautomatisierung</span><span lang="en">Studio automation</span></div>
+      <h2><span lang="de">Ein Tastendruck auf dem Stream Deck</span><span lang="en">One press on the Stream Deck</span></h2>
+      <p class="lead">
+        <span lang="de">Für Bitfocus Companion liegt eine fertige Seite bei. Fahrten wählen, Play, Loop, STOP, Mitte, Parken – mit Live-Rückmeldung auf den Tasten.</span>
+        <span lang="en">A ready-made page for Bitfocus Companion is included. Select moves, play, loop, STOP, center, park – with live feedback on the keys.</span>
+      </p>
+      <ul class="check">
+        <li lang="de"><b>Grün</b> = Fahrt geladen, <b>gelb</b> = lädt, <b>blau</b> = ausgewählt</li>
+        <li lang="en"><b>Green</b> = move loaded, <b>yellow</b> = loading, <b>blue</b> = selected</li>
+        <li lang="de">STATUS-Taste mit Fahrt und Akkustand, rot bei Verbindungsverlust</li>
+        <li lang="en">STATUS key with move and battery, red when offline</li>
+        <li lang="de">Seite auf Deutsch und Englisch, plus Status-Trigger</li>
+        <li lang="en">Page in English and German, plus status trigger</li>
+        <li lang="de">Offene HTTP-API für eigene Integrationen</li>
+        <li lang="en">Open HTTP API for your own integrations</li>
+      </ul>
+<pre><code>curl -X POST http://&lt;mac&gt;:8090/move/1
+curl -X POST http://&lt;mac&gt;:8090/play
+curl -X POST http://&lt;mac&gt;:8090/stop</code></pre>
+    </div>
+    <div>
+      <img class="shot" lang="de" src="screenshots/de/companion.jpg" alt="Companion-Seite für schwenkwerk" width="1320" height="788" loading="lazy">
+      <img class="shot" lang="en" src="screenshots/en/companion.jpg" alt="Companion page for schwenkwerk" width="1320" height="788" loading="lazy">
+      <div class="tablewrap">
+        <table lang="de">
+          <tr><th>Fahrt 1</th><th>Fahrt 2</th><th>Fahrt 3</th><th>Fahrt 4</th></tr>
+          <tr><td>PLAY</td><td>LOOP</td><td class="stop">STOP</td><td>MITTE anfahren</td></tr>
+          <tr><td>MITTE setzen</td><td>PARKEN</td><td>GIMBAL sperren</td><td>STATUS</td></tr>
+        </table>
+        <table lang="en">
+          <tr><th>Move 1</th><th>Move 2</th><th>Move 3</th><th>Move 4</th></tr>
+          <tr><td>PLAY</td><td>LOOP</td><td class="stop">STOP</td><td>Go to CENTER</td></tr>
+          <tr><td>Set CENTER</td><td>PARK</td><td>GIMBAL lock</td><td>STATUS</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow"><span lang="de">Für den Studioalltag</span><span lang="en">Built for the studio</span></div>
+      <h2><span lang="de">Startet mit, läuft im Hintergrund</span><span lang="en">Starts with your Mac, runs in the background</span></h2>
+      <ul class="check">
+        <li lang="de"><b>Bei der Anmeldung starten</b> – mit Fenster, minimiert oder nur in der Menüleiste</li>
+        <li lang="en"><b>Launch at login</b> – with window, minimized or menu bar only</li>
+        <li lang="de"><b>Beim Schließen in die Menüleiste</b> – Fernsteuerung bleibt erreichbar</li>
+        <li lang="en"><b>Close to menu bar</b> – remote control stays available</li>
+        <li lang="de"><b>Beim Start bewegt sich nichts von selbst</b> – geparkte Position wird ohne Fahrt übernommen</li>
+        <li lang="en"><b>Nothing moves on launch</b> – the parked position is restored without moving</li>
+        <li lang="de"><b>Protokoll</b> zum Kopieren und als Logdatei</li>
+        <li lang="en"><b>Log</b> to copy and as a log file</li>
+      </ul>
+    </div>
+    <div>
+      <img class="shot" lang="de" src="screenshots/de/einstellungen.jpg" alt="schwenkwerk Einstellungen" width="480" height="878" style="max-width:min(320px,100%);margin:0 auto">
+      <img class="shot" lang="en" src="screenshots/en/settings.jpg" alt="schwenkwerk settings" width="480" height="878" style="max-width:min(320px,100%);margin:0 auto">
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow"><span lang="de">Installation</span><span lang="en">Installation</span></div>
+    <h2><span lang="de">In fünf Minuten startklar</span><span lang="en">Ready in five minutes</span></h2>
+    <p class="lead">
+      <span lang="de">Python und das edelkrone SDK sind in der App enthalten. Auf dem Mac muss nichts weiter installiert werden.</span>
+      <span lang="en">Python and the edelkrone SDK are bundled with the app. Nothing else needs to be installed.</span>
+    </p>
+
+    <div class="split" style="align-items:start;margin-top:12px">
+      <div>
+        <h3><span lang="de">1. App installieren</span><span lang="en">1. Install the app</span></h3>
+        <ol class="steps" lang="de">
+          <li>Unter <a href="https://github.com/tekone-dev/schwenkwerk/releases/latest"><b>Releases</b></a> die neueste <code>schwenkwerk-&lt;Version&gt;.zip</code> herunterladen und doppelklicken.</li>
+          <li><code>schwenkwerk.app</code> in den Ordner <b>Programme</b> ziehen.</li>
+          <li>Die App doppelklicken. macOS meldet, dass sie nicht geöffnet werden kann. Auf <b>Fertig</b> klicken.</li>
+          <li><b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, nach unten scrollen, bei „schwenkwerk wurde blockiert …“ auf <b>Dennoch öffnen</b> klicken und mit Passwort oder Touch ID bestätigen.</li>
+          <li>Beim ersten Verbinden <b>Bluetooth</b> erlauben.</li>
+        </ol>
+        <ol class="steps" lang="en">
+          <li>Download the latest <code>schwenkwerk-&lt;version&gt;.zip</code> from <a href="https://github.com/tekone-dev/schwenkwerk/releases/latest"><b>Releases</b></a> and double-click it.</li>
+          <li>Drag <code>schwenkwerk.app</code> into your <b>Applications</b> folder.</li>
+          <li>Double-click the app. macOS reports that it cannot be opened. Click <b>Done</b>.</li>
+          <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to “schwenkwerk was blocked …”, then confirm with your password or Touch ID.</li>
+          <li>Allow <b>Bluetooth</b> access when connecting for the first time.</li>
+        </ol>
+        <div class="note">
+          <span lang="de"><b>Warum die Warnung?</b> schwenkwerk ist nicht über ein kostenpflichtiges Apple-Entwicklerkonto beglaubigt. Schritt 3 und 4 sind nur einmal nötig. Wer lieber selbst baut: siehe unten.</span>
+          <span lang="en"><b>Why the warning?</b> schwenkwerk is not notarized with a paid Apple developer account. Steps 3 and 4 are needed only once. Prefer to build it yourself? See below.</span>
+        </div>
+      </div>
+      <div>
+        <h3><span lang="de">2. Erster Start</span><span lang="en">2. First launch</span></h3>
+        <ol class="steps" lang="de">
+          <li>Firmware von Gimbal Module und SliderPLUS vorher mit der <b>edelkrone App</b> aktualisieren und die edelkrone App danach schließen – es darf nur eine App gleichzeitig verbunden sein.</li>
+          <li>In schwenkwerk <b>„Verbinden …“ → Geräte suchen</b>, das Gimbal Module <b>„Als Head“</b> und den SliderPLUS <b>„Als Slider“</b> wählen. Ab dann verbindet die App automatisch.</li>
+          <li>Den Slider so fahren, dass <b>beide Schienen bündig</b> übereinander stehen, und <b>„Mitte hier setzen“</b> klicken.</li>
+          <li>Position anfahren → <b>Aktuelle Position als Keyframe</b> (⌘K), wiederholen, dann <b>Play</b> (⌘↩).</li>
+        </ol>
+        <ol class="steps" lang="en">
+          <li>Update the firmware of the Gimbal Module and SliderPLUS with the <b>edelkrone app</b> first, then quit the edelkrone app – only one app can be connected at a time.</li>
+          <li>In schwenkwerk choose <b>“Connect …” → Search devices</b>, pick the Gimbal Module <b>“As head”</b> and the SliderPLUS <b>“As slider”</b>. From then on it connects automatically.</li>
+          <li>Move the slider until <b>both rails are flush</b>, then click <b>“Set center here”</b>.</li>
+          <li>Move to a position → <b>Current position as keyframe</b> (⌘K), repeat, then <b>Play</b> (⌘↩).</li>
+        </ol>
+      </div>
+    </div>
+
+    <details>
+      <summary><span lang="de">Selbst bauen (ohne macOS-Warnung)</span><span lang="en">Build it yourself (no macOS warning)</span></summary>
+      <p><span lang="de">Voraussetzungen: Mac mit Apple-Chip, macOS 14+, Apple Command Line Tools.</span><span lang="en">Requirements: Mac with Apple silicon, macOS 14+, Apple Command Line Tools.</span></p>
+<pre><code>xcode-select --install
+git clone https://github.com/tekone-dev/schwenkwerk.git
+cd schwenkwerk &amp;&amp; ./build_app.sh
+open schwenkwerk.app</code></pre>
+      <p><span lang="de"><code>build_app.sh</code> lädt beim ersten Mal ein eigenständiges Python 3.13 (per SHA-256 geprüft) und installiert das edelkrone SDK 0.1.4 von PyPI.</span><span lang="en">On the first run <code>build_app.sh</code> downloads a standalone Python 3.13 (verified by SHA-256) and installs edelkrone SDK 0.1.4 from PyPI.</span></p>
+    </details>
+
+    <details>
+      <summary><span lang="de">Companion einrichten</span><span lang="en">Set up Companion</span></summary>
+      <ol lang="de">
+        <li>In Companion eine Verbindung <b>Generic: HTTP Requests</b> mit dem Namen <code>gimbalcontrol</code> anlegen, Base URL <code>http://&lt;Mac mit schwenkwerk&gt;:8090</code>.</li>
+        <li>Unter <b>Variables → Custom Variables</b> die Variablen <code>gc_status</code> und <code>gc_moves</code> anlegen.</li>
+        <li><b>Triggers → Import</b>: <code>gimbalcontrol-trigger-status.companionconfig</code> importieren und einschalten.</li>
+        <li><b>Import / Export → Import</b>: <code>gimbalcontrol-seite3.companionconfig</code> (Deutsch) oder <code>gimbalcontrol-page-en.companionconfig</code> (Englisch) auf eine <b>neue Seite</b> importieren.</li>
+      </ol>
+      <ol lang="en">
+        <li>In Companion add a <b>Generic: HTTP Requests</b> connection named <code>gimbalcontrol</code>, base URL <code>http://&lt;Mac running schwenkwerk&gt;:8090</code>.</li>
+        <li>Under <b>Variables → Custom Variables</b> create <code>gc_status</code> and <code>gc_moves</code>.</li>
+        <li><b>Triggers → Import</b>: import <code>gimbalcontrol-trigger-status.companionconfig</code> and enable it.</li>
+        <li><b>Import / Export → Import</b>: import <code>gimbalcontrol-page-en.companionconfig</code> (English) or <code>gimbalcontrol-seite3.companionconfig</code> (German) onto a <b>new page</b>.</li>
+      </ol>
+      <p><span lang="de">Die Dateien liegen im Ordner <a href="https://github.com/tekone-dev/schwenkwerk/tree/main/companion"><code>companion/</code></a> des Repos. Ist die macOS-Firewall aktiv, eingehende Verbindungen für schwenkwerk erlauben.</span><span lang="en">The files are in the <a href="https://github.com/tekone-dev/schwenkwerk/tree/main/companion"><code>companion/</code></a> folder of the repository. If the macOS firewall is on, allow incoming connections for schwenkwerk.</span></p>
+    </details>
+
+    <details>
+      <summary><span lang="de">Grenzen (edelkrone SDK 0.1.4)</span><span lang="en">Limitations (edelkrone SDK 0.1.4)</span></summary>
+      <ul lang="de">
+        <li>Roll des DJI RS lässt sich über das SDK nicht steuern, nur Pan und Tilt.</li>
+        <li>Keyframes, die sich nur im Slider unterscheiden, brauchen mindestens 2° Pan- oder Tilt-Abstand – sonst „Schrittweise“ nutzen.</li>
+        <li>Das SDK kann keine Koordinaten direkt anfahren; Laden und Mitte anfahren arbeiten per Joystick mit Positionsrückmeldung (ca. 0,3° / 0,3 cm).</li>
+      </ul>
+      <ul lang="en">
+        <li>The DJI RS roll axis cannot be controlled through the SDK, only pan and tilt.</li>
+        <li>Keyframes that differ only in slider position need at least 2° of pan or tilt difference – otherwise use “Step by step”.</li>
+        <li>The SDK cannot drive to coordinates directly; loading and centering use the joystick with position feedback (about 0.3° / 0.3 cm).</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="safety">
+  <div class="wrap">
+    <h2><span lang="de">Sicherheit</span><span lang="en">Safety</span></h2>
+    <ul class="check">
+      <li lang="de"><b>STOP</b> (Leertaste/Esc, Button oder Companion-Taste) stoppt sofort alles.</li>
+      <li lang="en"><b>STOP</b> (space/Esc, button or Companion key) stops everything immediately.</li>
+      <li lang="de">Motorisierte Anlagen bewegen sich: Weg frei halten, Netzschalter in Reichweite. Eine geplante Fahrt läuft auf dem Gerät weiter, wenn Bluetooth abreißt.</li>
+      <li lang="en">Motorized rigs move: keep the path clear and the power switch within reach. A scheduled move keeps running on the device if Bluetooth drops.</li>
+      <li lang="de">Die HTTP-Schnittstelle nimmt nur Anfragen aus dem lokalen Netz an und lehnt Anfragen aus Webbrowsern ab. Einen Zugangsschlüssel gibt es nicht.</li>
+      <li lang="en">The HTTP interface only accepts requests from the local network and rejects requests from web browsers. There is no access key.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <strong>schwenkwerk</strong> ·
+      <a href="https://github.com/tekone-dev/schwenkwerk">GitHub</a> ·
+      <a href="https://github.com/tekone-dev/schwenkwerk/releases/latest">Releases</a> ·
+      <a href="https://github.com/tekone-dev/schwenkwerk/blob/main/LICENSE"><span lang="de">MIT-Lizenz</span><span lang="en">MIT License</span></a>
+    </div>
+    <div style="max-width:620px">
+      <span lang="de">schwenkwerk ist ein unabhängiges Projekt und steht in keiner Verbindung zu edelkrone oder DJI. „edelkrone“, „SliderPLUS“, „DJI“ und „RS“ sind Marken ihrer jeweiligen Inhaber. Benutzung auf eigene Gefahr.</span>
+      <span lang="en">schwenkwerk is an independent project and is not affiliated with edelkrone or DJI. “edelkrone”, “SliderPLUS”, “DJI” and “RS” are trademarks of their respective owners. Use at your own risk.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KEY='schwenkwerk-lang';
+  function pick(){
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='de'||q==='en') return q;
+    try{var s=localStorage.getItem(KEY); if(s==='de'||s==='en') return s;}catch(e){}
+    return (navigator.language||'').toLowerCase().indexOf('de')===0?'de':'en';
+  }
+  function set(l,save){
+    document.documentElement.lang=l;
+    document.querySelectorAll('[data-set-lang]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.setLang===l?'true':'false');});
+    if(save){try{localStorage.setItem(KEY,l);}catch(e){}}
+  }
+  document.querySelectorAll('[data-set-lang]').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.setLang,true);});});
+  set(pick(),false);
+})();
+</script>
+</body>
+</html>
