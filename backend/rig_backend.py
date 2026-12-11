@@ -514,7 +514,7 @@ class Backend:
         if name != "hold":
             self._set_busy(label)
         try:
-            if name not in ("buzzer", "hold") and self.device is not None:
+            if name not in ("buzzer", "hold", "auto_power_off") and self.device is not None:
                 if self.holding:
                     self.holding = False
                     self.device.move.stop(settle=0.3)
@@ -529,7 +529,7 @@ class Backend:
             emit("error", msg=f"{label}: {msg}" + (f" ({reason})" if reason else ""), job=name)
             log(traceback.format_exc(), "debug")
         finally:
-            if name not in ("buzzer", "hold"):
+            if name not in ("buzzer", "hold", "auto_power_off"):
                 self.last_planned = time.monotonic()
 
     def _jog_values(self):
@@ -646,6 +646,7 @@ class Backend:
             "recenter": (self.recenter, "Gimbal zentrieren"),
             "focus_setup": (self.focus_setup, "Fokusmotor einrichten"),
             "buzzer": (self.buzzer, "Piepen umschalten"),
+            "auto_power_off": (self.auto_power_off, "Auto-Abschaltung"),
             "restore": (self.restore, "Keyframes wiederherstellen"),
             "reference_center": (self.reference_center, "Gimbal zentrieren"),
             "reference_mark": (self.reference_mark, "Referenz übernehmen"),
@@ -829,6 +830,8 @@ class Backend:
         (Gimbal-Mitte, Slider-Mitte) abzüglich des Restfehlers beim Parken.
         Keine Bewegung, keine Rückfrage."""
         d = self._need_device()
+        if getattr(d, "gimbal", None) is None:
+            return   # z. B. Slider allein verbunden: keine Referenz nötig
         d.refresh()
         pos = self._settle(d, timeout=5.0)
         if pos[0] is None or pos[2] is None:
@@ -900,6 +903,22 @@ class Backend:
         d.settings.buzzer(muted=muted)
         emit("buzzer", muted=muted)
         log("Piepen aus" if muted else "Piepen an")
+
+    def auto_power_off(self, cmd):
+        """Liest die Auto-Abschaltung des verbundenen Geräts, setzt sie mit "seconds"."""
+        d = self._need_device()
+        s = d._session  # shortcut: interne SDK-Einstellung (SDK 0.1.4, nicht öffentlich), bei SDK-Update prüfen
+        sec = cmd.get("seconds")
+        if sec is not None:
+            sec = max(0, int(sec))
+            if not s.send_setting(s.commands.settings.auto_power_off(seconds=sec),
+                                  # Gimbal Module V1 rundet (3600 → 3584 s, an der Hardware gesehen)
+                                  taken=lambda st: abs(st.settings.auto_power_off_sec - sec) < 256):
+                raise RuntimeError(f"{d.info.name} hat die Auto-Abschaltung nicht bestätigt")
+        s.send(s.commands.settings_get())
+        cur = s.state.settings.auto_power_off_sec
+        emit("auto_power_off", seconds=cur, device=d.info.name)
+        log(f"Auto-Abschaltung {d.info.name}: {cur} s")
 
     def disconnect(self, cmd):
         d, self.device = self.device, None

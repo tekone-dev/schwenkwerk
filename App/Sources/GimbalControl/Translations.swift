@@ -374,6 +374,12 @@ enum Translations {
         "Referenz gemessen: Gimbal-Mitte bei Pan {}°, Markierung bei {} cm": "Reference measured: gimbal center at pan {}°, mark at {} cm",
         "Piepen aus": "Beep off",
         "Piepen an": "Beep on",
+        "Auto-Abschaltung": "Auto power off",
+        "nach {} min": "after {} min",
+        "Auto-Abschaltung {}: {} s": "Auto power off {}: {} s",
+        "{} hat die Auto-Abschaltung nicht bestätigt": "{} did not confirm the auto power off",
+        "Gilt für {}. Den Slider im Verbund erreicht die App nicht – dafür nur den Slider verbinden.":
+            "Applies to {}. The app cannot reach the slider inside a layout – connect only the slider for that.",
         "Gerät hat Slot {} nicht gespeichert": "Device did not save slot {}",
         "Keyframe {} nicht erreicht: {}": "Keyframe {} not reached: {}",
         "Keyframe {}: Gerät meldet fertig, eine Achse läuft evtl. noch nach – warte …": "Keyframe {}: device reports done, an axis may still be moving – waiting …",

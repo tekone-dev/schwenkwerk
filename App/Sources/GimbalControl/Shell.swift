@@ -255,6 +255,7 @@ final class AppShell: NSObject, NSMenuDelegate {
                 if let v = query["startMode"], let mode = StartMode(rawValue: v) { startMode = mode }
                 if let v = query["closeToTray"] { closeToTray = v == "1" || v == "true" }
                 if let v = query["buzzer"] { model?.setBuzzer(on: v == "1" || v == "true") }
+                if let v = query["autoPowerOff"].flatMap(Int.init) { model?.setAutoPowerOff(seconds: v) }
                 if let v = query["launchAtLogin"], let err = setLaunchAtLogin(v == "1" || v == "true") {
                     return (500, ["error": err])
                 }
@@ -326,7 +327,8 @@ final class AppShell: NSObject, NSMenuDelegate {
 
     private func settingsState() -> [String: Any] {
         ["startMode": startMode.rawValue, "closeToTray": closeToTray,
-         "buzzer": !(model?.muteBuzzer ?? false), "launchAtLogin": launchAtLoginStatus,
+         "buzzer": !(model?.muteBuzzer ?? false), "autoPowerOff": model?.autoPowerOff ?? -1,
+         "autoPowerOffDevice": model?.autoPowerOffDevice ?? "", "launchAtLogin": launchAtLoginStatus,
          "language": I18n.language]
     }
 
@@ -432,6 +434,16 @@ struct SettingsView: View {
             Section(tr("Anlage")) {
                 Toggle(tr("Piepen bei Keyframes"), isOn: Binding(
                     get: { !m.muteBuzzer }, set: { m.setBuzzer(on: $0) }))
+                if m.connected, let cur = m.autoPowerOff {
+                    Picker(tr("Auto-Abschaltung"), selection: Binding(
+                        get: { cur }, set: { m.setAutoPowerOff(seconds: $0) })) {
+                        ForEach(Array(Set([0, 1800, 3600, 7200, 14400, cur])).sorted(), id: \.self) { s in
+                            Text(s == 0 ? tr("aus") : tr("nach \(s / 60) min")).tag(s)
+                        }
+                    }
+                    Text(tr("Gilt für \(m.autoPowerOffDevice). Den Slider im Verbund erreicht die App nicht – dafür nur den Slider verbinden."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tr("Geräte"))

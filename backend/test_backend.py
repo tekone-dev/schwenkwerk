@@ -175,6 +175,24 @@ def test_silent_slider_is_reported_once():
         assert str(e) == rb.SLIDER_SILENT
 
 
+def test_auto_power_off_set_and_read():
+    """Auto-Abschaltung setzen: Wert geht ans Gerät und wird gemeldet."""
+    import types
+    b = backend()
+    st = types.SimpleNamespace(settings=types.SimpleNamespace(auto_power_off_sec=3600))
+    sent = []
+
+    def send_setting(cmd, taken):
+        st.settings.auto_power_off_sec = cmd
+        return taken(st)
+    cmds = types.SimpleNamespace(settings_get=lambda: "get",
+                                 settings=types.SimpleNamespace(auto_power_off=lambda seconds: seconds))
+    b.device._session = types.SimpleNamespace(state=st, commands=cmds, send=sent.append, send_setting=send_setting)
+    b.handle({"cmd": "auto_power_off", "seconds": 0})
+    wait(lambda: any(e == "auto_power_off" for e, _ in events), "Meldung")
+    assert next(d for e, d in events if e == "auto_power_off")["seconds"] == 0 and sent == ["get"]
+
+
 if __name__ == "__main__":
     for test in [f for n, f in list(globals().items()) if n.startswith("test_")]:
         test()

@@ -110,6 +110,9 @@ final class RigModel: ObservableObject {
     @Published var units: [FoundUnit] = []
     @Published var connected = false
     @Published var deviceName = ""
+    /// Auto-Abschaltung des verbundenen Geräts in Sekunden (nil = unbekannt)
+    @Published var autoPowerOff: Int?
+    @Published var autoPowerOffDevice = ""
     @Published var layout = ""
     @Published var axes: [String] = []
     @Published var pan: Double?
@@ -251,7 +254,7 @@ final class RigModel: ObservableObject {
     }
 
     /// Befehle, nach denen die geparkte Position noch gilt
-    private static let keepsParked: Set<String> = ["connect", "disconnect", "discover", "buzzer", "known_poses", "reference_assume"]
+    private static let keepsParked: Set<String> = ["connect", "disconnect", "discover", "buzzer", "auto_power_off", "known_poses", "reference_assume"]
 
     private func send(_ cmd: String, _ args: [String: Any] = [:]) {
         if !Self.keepsParked.contains(cmd) { parkedAtQuit = false }
@@ -349,6 +352,10 @@ final class RigModel: ObservableObject {
         if muteBuzzer == !on { return }
         muteBuzzer = !on
         if connected { send("buzzer", ["muted": muteBuzzer]) }
+    }
+
+    func setAutoPowerOff(seconds: Int) {
+        if connected { send("auto_power_off", ["seconds": seconds]) }
     }
 
     func unlockGimbal() { send("unlock") }
@@ -696,6 +703,9 @@ final class RigModel: ObservableObject {
                 lastError = tr("Verbindung verloren")
                 addLog("error", tr("Verbindung zur Anlage verloren"))
             }
+        case "auto_power_off":
+            autoPowerOff = e["seconds"] as? Int
+            autoPowerOffDevice = e["device"] as? String ?? ""
         case "discovered":
             let list = e["units"] as? [[String: Any]] ?? []
             units = list.map {
@@ -717,6 +727,7 @@ final class RigModel: ObservableObject {
                 send("reference_assume", ["slide_offset": parkedSlideOffset])
             }
             deviceName = e["name"] as? String ?? ""
+            send("auto_power_off")
             layout = e["layout"] as? String ?? ""
             axes = e["axes"] as? [String] ?? []
             lastError = nil

@@ -6,7 +6,7 @@
 
 **Mac-App für Kamerafahrten mit edelkrone Gimbal Module (DJI RS) und SliderPLUS v6** – Keyframes setzen, abspielen, im Loop fahren, Position halten und alles per Bitfocus Companion fernsteuern.
 
-Version 2026.12.2 · Oberfläche auf Deutsch oder Englisch · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
+Version 2026.12.3 · Oberfläche auf Deutsch oder Englisch · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
 
 <img src="docs/screenshots/de/hauptfenster.jpg" alt="Hauptfenster" width="760"> <img src="docs/screenshots/de/einstellungen.jpg" alt="Einstellungen" width="300">
 
