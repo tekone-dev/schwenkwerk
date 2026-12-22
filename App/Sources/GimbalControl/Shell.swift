@@ -328,7 +328,7 @@ final class AppShell: NSObject, NSMenuDelegate {
     private func settingsState() -> [String: Any] {
         ["startMode": startMode.rawValue, "closeToTray": closeToTray,
          "buzzer": !(model?.muteBuzzer ?? false), "autoPowerOff": model?.autoPowerOff ?? -1,
-         "autoPowerOffDevice": model?.autoPowerOffDevice ?? "", "launchAtLogin": launchAtLoginStatus,
+         "autoPowerOffDevice": model?.deviceName ?? "", "launchAtLogin": launchAtLoginStatus,
          "language": I18n.language]
     }
 
@@ -435,13 +435,16 @@ struct SettingsView: View {
                 Toggle(tr("Piepen bei Keyframes"), isOn: Binding(
                     get: { !m.muteBuzzer }, set: { m.setBuzzer(on: $0) }))
                 if m.connected, let cur = m.autoPowerOff {
+                    let presets = [0, 1800, 3600, 7200, 14400]
+                    // Das Gimbal Module rundet (3600 → 3584 s): die nächste feste Zeit anzeigen
+                    let shown = presets.first { abs($0 - cur) < 256 } ?? cur
                     Picker(tr("Auto-Abschaltung"), selection: Binding(
-                        get: { cur }, set: { m.setAutoPowerOff(seconds: $0) })) {
-                        ForEach(Array(Set([0, 1800, 3600, 7200, 14400, cur])).sorted(), id: \.self) { s in
+                        get: { shown }, set: { m.setAutoPowerOff(seconds: $0) })) {
+                        ForEach(Set(presets + [shown]).sorted(), id: \.self) { s in
                             Text(s == 0 ? tr("aus") : tr("nach \(s / 60) min")).tag(s)
                         }
                     }
-                    Text(tr("Gilt für \(m.autoPowerOffDevice). Den Slider im Verbund erreicht die App nicht – dafür nur den Slider verbinden."))
+                    Text(tr("Gilt für \(m.deviceName). Den Slider im Verbund erreicht die App nicht – dafür nur den Slider verbinden."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 HStack {

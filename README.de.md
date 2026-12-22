@@ -6,7 +6,7 @@
 
 **Mac-App für Kamerafahrten mit edelkrone Gimbal Module (DJI RS) und SliderPLUS v6** – Keyframes setzen, abspielen, im Loop fahren, Position halten und alles per Bitfocus Companion fernsteuern.
 
-Version 2026.12.3 · Oberfläche auf Deutsch oder Englisch · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
+Version 2026.12.4 · Oberfläche auf Deutsch oder Englisch · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
 
 <img src="docs/screenshots/de/hauptfenster.jpg" alt="Hauptfenster" width="760"> <img src="docs/screenshots/de/einstellungen.jpg" alt="Einstellungen" width="300">
 
@@ -90,6 +90,7 @@ Gimbal Module und Slider bilden **ein** Layout (`pan_tilt_and_slide`). Die App v
 **Einstellungen** (⌘, oder Menüleisten-Symbol → „Einstellungen …“):
 - Sprache: Deutsch oder English (wechselt sofort)
 - Piepen bei Keyframes an/aus
+- Auto-Abschaltung des verbundenen Geräts (aus oder nach 30 min bis 4 h). Den Slider im Verbund erreicht die App nicht, dafür nur den Slider verbinden
 - Geräte neu verbinden (Gimbal Module als Head, SliderPLUS als Slider)
 - Bei der Anmeldung starten (macOS-Anmeldeobjekt)
 - Beim Start: mit Fenster, minimiert oder nur in der Menüleiste
@@ -99,7 +100,7 @@ Gimbal Module und Slider bilden **ein** Layout (`pan_tilt_and_slide`). Die App v
 
 Das Fenster hat eine feste Größe; nur das ausgeklappte Protokoll macht es nach unten größer. „Alles kopieren“ im Protokoll legt das ganze Protokoll (mit Debug-Meldungen) in die Zwischenablage. Zusätzlich schreibt die App es nach `~/Library/Logs/schwenkwerk/schwenkwerk.log`.
 
-Für Tests gibt es versteckte Debug-Befehle über die HTTP-Schnittstelle (`defaults write local.gimbalcontrol debugApi -bool true`): `GET /debug/ui`, `GET|POST /debug/tray[/<Nr>]`, `POST /debug/window/<show|hide|close|minimize|settings|reconnect|dismiss-sheet>`, `GET|POST /debug/settings?language=de|en&startMode=…&closeToTray=…&buzzer=…&launchAtLogin=…`, `POST /debug/quit-answer/<park|quit|cancel>`, `POST /debug/reference?pan=…&slide=…`. Danach wieder ausschalten (`-bool false`).
+Für Tests gibt es versteckte Debug-Befehle über die HTTP-Schnittstelle (`defaults write local.gimbalcontrol debugApi -bool true`): `GET /debug/ui`, `GET|POST /debug/tray[/<Nr>]`, `POST /debug/window/<show|hide|close|minimize|settings|reconnect|dismiss-sheet>`, `GET|POST /debug/settings?language=de|en&startMode=…&closeToTray=…&buzzer=…&autoPowerOff=<Sekunden>&launchAtLogin=…`, `POST /debug/quit-answer/<park|quit|cancel>`, `POST /debug/reference?pan=…&slide=…`. Danach wieder ausschalten (`-bool false`).
 
 ## Referenz: Gimbal-Mitte und Slider-Mitte
 

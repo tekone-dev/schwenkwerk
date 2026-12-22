@@ -112,7 +112,6 @@ final class RigModel: ObservableObject {
     @Published var deviceName = ""
     /// Auto-Abschaltung des verbundenen Geräts in Sekunden (nil = unbekannt)
     @Published var autoPowerOff: Int?
-    @Published var autoPowerOffDevice = ""
     @Published var layout = ""
     @Published var axes: [String] = []
     @Published var pan: Double?
@@ -705,7 +704,6 @@ final class RigModel: ObservableObject {
             }
         case "auto_power_off":
             autoPowerOff = e["seconds"] as? Int
-            autoPowerOffDevice = e["device"] as? String ?? ""
         case "discovered":
             let list = e["units"] as? [[String: Any]] ?? []
             units = list.map {
@@ -727,7 +725,7 @@ final class RigModel: ObservableObject {
                 send("reference_assume", ["slide_offset": parkedSlideOffset])
             }
             deviceName = e["name"] as? String ?? ""
-            send("auto_power_off")
+            autoPowerOff = nil   // das Backend meldet den Wert gleich nach dem Verbinden
             layout = e["layout"] as? String ?? ""
             axes = e["axes"] as? [String] ?? []
             lastError = nil

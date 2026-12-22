@@ -748,6 +748,10 @@ class Backend:
                 self.buzzer({"muted": cmd["mute_buzzer"]})
             except Exception as e:
                 log(f"Piepen-Einstellung nicht übernommen: {getattr(e, 'message', None) or e}", "warning")
+        try:
+            self.auto_power_off({})
+        except Exception as e:
+            log(f"Auto-Abschaltung nicht gelesen: {getattr(e, 'message', None) or e}", "debug")
 
     def _auto_targets(self, edelkrone, head, module):
         """Entscheidet beim automatischen Verbinden, ob der Slider beitreten muss.
@@ -830,8 +834,8 @@ class Backend:
         (Gimbal-Mitte, Slider-Mitte) abzüglich des Restfehlers beim Parken.
         Keine Bewegung, keine Rückfrage."""
         d = self._need_device()
-        if getattr(d, "gimbal", None) is None:
-            return   # z. B. Slider allein verbunden: keine Referenz nötig
+        if "pan" not in [a.name.lower() for a in d.info.axes]:
+            return   # z. B. Slider allein verbunden: keine Referenz nötig (d.gimbal gibt es im SDK immer)
         d.refresh()
         pos = self._settle(d, timeout=5.0)
         if pos[0] is None or pos[2] is None:

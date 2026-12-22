@@ -179,18 +179,32 @@ def test_auto_power_off_set_and_read():
     """Auto-Abschaltung setzen: Wert geht ans Gerät und wird gemeldet."""
     import types
     b = backend()
-    st = types.SimpleNamespace(settings=types.SimpleNamespace(auto_power_off_sec=3600))
+    st = types.SimpleNamespace(settings=types.SimpleNamespace(auto_power_off_sec=0))
     sent = []
 
     def send_setting(cmd, taken):
-        st.settings.auto_power_off_sec = cmd
+        st.settings.auto_power_off_sec = cmd // 256 * 256   # rundet wie das Gimbal Module V1
         return taken(st)
     cmds = types.SimpleNamespace(settings_get=lambda: "get",
                                  settings=types.SimpleNamespace(auto_power_off=lambda seconds: seconds))
     b.device._session = types.SimpleNamespace(state=st, commands=cmds, send=sent.append, send_setting=send_setting)
-    b.handle({"cmd": "auto_power_off", "seconds": 0})
+    b.handle({"cmd": "auto_power_off", "seconds": 3600})
     wait(lambda: any(e == "auto_power_off" for e, _ in events), "Meldung")
-    assert next(d for e, d in events if e == "auto_power_off")["seconds"] == 0 and sent == ["get"]
+    assert next(d for e, d in events if e == "auto_power_off")["seconds"] == 3584 and sent == ["get"]
+
+
+def test_slider_alone_needs_no_reference():
+    import types
+    b = backend()
+    b.device.info = types.SimpleNamespace(axes=[types.SimpleNamespace(name="SLIDE")])
+    b.reference_assume({})
+    assert not any(e == "reference" for e, _ in events)
+
+
+def test_connect_survives_unreadable_auto_power_off():
+    b = backend()   # SimDevice hat keine Einstellungen zum Lesen
+    wait(lambda: idle(b), "verbinden")
+    assert not any(e == "error" for e, _ in events)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
 
 **Mac app for camera moves with the edelkrone Gimbal Module (DJI RS) and SliderPLUS v6** – set keyframes, play them back, loop, hold a position and control everything remotely from Bitfocus Companion.
 
-Version 2026.12.3 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
+Version 2026.12.4 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
 
 <img src="docs/screenshots/en/main-window.jpg" alt="Main window" width="760"> <img src="docs/screenshots/en/settings.jpg" alt="Settings" width="300">
 
@@ -90,6 +90,7 @@ The Gimbal Module and the slider form **one** layout (`pan_tilt_and_slide`). The
 **Settings** (⌘, or menu bar icon → “Settings …”):
 - Language: Deutsch or English (changes immediately)
 - Beep on keyframes on/off
+- Auto power off of the connected device (off, or after 30 min to 4 h). The app cannot reach the slider inside a layout, connect only the slider for that
 - Reconnect devices (Gimbal Module as head, SliderPLUS as slider)
 - Launch at login (macOS login item)
 - On launch: with window, minimized or menu bar only
@@ -99,7 +100,7 @@ The Gimbal Module and the slider form **one** layout (`pan_tilt_and_slide`). The
 
 The window has a fixed size; only the expanded log makes it taller. “Copy all” in the log copies the whole log (including debug messages) to the clipboard. The app also writes it to `~/Library/Logs/schwenkwerk/schwenkwerk.log`.
 
-For testing there are hidden debug commands on the HTTP interface (`defaults write local.gimbalcontrol debugApi -bool true`): `GET /debug/ui`, `GET|POST /debug/tray[/<no>]`, `POST /debug/window/<show|hide|close|minimize|settings|reconnect|dismiss-sheet>`, `GET|POST /debug/settings?language=de|en&startMode=…&closeToTray=…&buzzer=…&launchAtLogin=…`, `POST /debug/quit-answer/<park|quit|cancel>`, `POST /debug/reference?pan=…&slide=…`. Turn them off again afterwards (`-bool false`).
+For testing there are hidden debug commands on the HTTP interface (`defaults write local.gimbalcontrol debugApi -bool true`): `GET /debug/ui`, `GET|POST /debug/tray[/<no>]`, `POST /debug/window/<show|hide|close|minimize|settings|reconnect|dismiss-sheet>`, `GET|POST /debug/settings?language=de|en&startMode=…&closeToTray=…&buzzer=…&autoPowerOff=<seconds>&launchAtLogin=…`, `POST /debug/quit-answer/<park|quit|cancel>`, `POST /debug/reference?pan=…&slide=…`. Turn them off again afterwards (`-bool false`).
 
 ## Reference: gimbal center and slider center
 
