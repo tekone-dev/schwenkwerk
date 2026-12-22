@@ -6,7 +6,7 @@
 
 **Mac-App für Kamerafahrten mit edelkrone Gimbal Module (DJI RS) und SliderPLUS v6** – Keyframes setzen, abspielen, im Loop fahren, Position halten und alles per Bitfocus Companion fernsteuern.
 
-Version 2026.12.4 · Oberfläche auf Deutsch oder Englisch · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
+Version 2026.12.5 · Oberfläche auf Deutsch oder Englisch · macOS 14 oder neuer · Mac mit Apple-Chip (M1 oder neuer)
 
 <img src="docs/screenshots/de/hauptfenster.jpg" alt="Hauptfenster" width="760"> <img src="docs/screenshots/de/einstellungen.jpg" alt="Einstellungen" width="300">
 
@@ -118,6 +118,8 @@ Keyframes werden relativ zu diesen Punkten gespeichert. Ohne Referenz in der akt
 Eine Fahrt an den Schienen-Anschlag gibt es nicht: am echten SliderPLUS drückte der Motor dort gegen das Ende.
 
 Zeigt der Slider „not paired“, war er schon in einem Verbund, der sich aufgelöst hat: Slider einmal aus- und einschalten, dann koppelt die App ihn wieder.
+
+**Link-Kabel empfohlen:** Fällt der Slider nach längerer Ruhe aus dem Verbund („idle, not paired“), beide Geräte ausschalten, mit einem normalen 3,5-mm-Klinkenkabel (AUX) verbinden und erst dann wieder einschalten. edelkrone empfiehlt das gegen Funkstörungen. Im Test fiel der Slider ohne Kabel nach 1 bis 2 Stunden Ruhe aus, mit Kabel lief er über 2 Stunden ohne Ausfall (ein Durchlauf).
 
 ## Fernsteuerung (Bitfocus Companion / HTTP)
 

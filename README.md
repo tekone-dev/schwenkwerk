@@ -6,7 +6,7 @@
 
 **Mac app for camera moves with the edelkrone Gimbal Module (DJI RS) and SliderPLUS v6** – set keyframes, play them back, loop, hold a position and control everything remotely from Bitfocus Companion.
 
-Version 2026.12.4 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
+Version 2026.12.5 · English or German interface · macOS 14 or later · Mac with Apple silicon (M1 or later)
 
 <img src="docs/screenshots/en/main-window.jpg" alt="Main window" width="760"> <img src="docs/screenshots/en/settings.jpg" alt="Settings" width="300">
 
@@ -118,6 +118,8 @@ Keyframes are stored relative to these points. Without a reference in the curren
 There is no move into the end stop of the rails: on the real SliderPLUS the motor pushed against the end there.
 
 If the slider shows “not paired”, it was already part of a layout that has dissolved: switch the slider off and on once, then the app pairs it again.
+
+**Link cable recommended:** If the slider drops out of the layout after a long rest (“idle, not paired”), switch both devices off, connect them with a regular 3.5 mm jack cable (AUX) and only then switch them on again. edelkrone recommends this against radio interference. In our test the slider dropped out after 1 to 2 hours of rest without the cable, and ran for more than 2 hours without a dropout with it (one run).
 
 ## Remote control (Bitfocus Companion / HTTP)
 

@@ -338,10 +338,10 @@ enum Translations {
         "Slider zur Mitte": "Slider to center",
         "Unbekannter Befehl: {}": "Unknown command: {}",
         "Stop: {}": "Stop: {}",
-        "Gimbal Module und Slider wollen keinen gemeinsamen Verbund bilden. Beide aus- und wieder einschalten, edelkrone-App auf dem Handy schließen, dann erneut verbinden.":
-            "Gimbal Module and slider refuse to form a layout. Switch both off and on again, close the edelkrone app on your phone, then connect again.",
-        "Der Slider antwortet dem Gimbal Module nicht. Gimbal Module und Slider aus- und wieder einschalten, dann erneut verbinden.":
-            "The slider does not answer the Gimbal Module. Switch the Gimbal Module and slider off and on again, then connect again.",
+        "Gimbal Module und Slider wollen keinen gemeinsamen Verbund bilden. Beide ausschalten, möglichst per 3,5-mm-Klinkenkabel verbinden, einschalten, edelkrone-App auf dem Handy schließen, dann erneut verbinden.":
+            "Gimbal Module and slider refuse to form a layout. Switch both off, ideally link them with a 3.5 mm jack cable, switch on, close the edelkrone app on your phone, then connect again.",
+        "Slider antwortet nicht. Beide Geräte aus, möglichst per 3,5-mm-Klinkenkabel verbinden, wieder an, neu verbinden.":
+            "Slider not answering. Switch both devices off, ideally link them with a 3.5 mm jack cable, switch on, reconnect.",
         "Gerät nicht gefunden. Ist es eingeschaltet, in Reichweite und nicht mit der edelkrone-App auf dem Handy verbunden?":
             "Device not found. Is it switched on, in range and not connected to the edelkrone app on your phone?",
         "Gerät gefunden, nimmt aber keine Verbindung an. edelkrone-App auf dem Handy schließen oder das Gerät neu starten.":

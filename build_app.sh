@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT="${0:A:h}"
 APP="$ROOT/schwenkwerk.app"
-APP_VERSION="2026.12.4"
+APP_VERSION="2026.12.5"
 BUILD_DIR="${TMPDIR:-/tmp}/gimbalcontrol-build"
 VENDOR="$ROOT/vendor"
 

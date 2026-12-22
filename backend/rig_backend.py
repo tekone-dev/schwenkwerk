@@ -26,8 +26,9 @@ import time
 import traceback
 
 SIMULATE = "--simulate" in sys.argv
-SLIDER_SILENT = ("Der Slider antwortet dem Gimbal Module nicht. Gimbal Module und Slider "
-                 "aus- und wieder einschalten, dann erneut verbinden.")
+# Kurz halten: Das Hauptfenster zeigt nur zwei Zeilen
+SLIDER_SILENT = ("Slider antwortet nicht. Beide Geräte aus, möglichst per 3,5-mm-Klinkenkabel "
+                 "verbinden, wieder an, neu verbinden.")
 
 JOG_INTERVAL = 0.1        # Joystick-Befehl alle 100 ms wiederholen (SDK-Vorgabe)
 JOG_WATCHDOG = 0.4        # ohne Auffrischung aus der App wird gestoppt
@@ -709,8 +710,8 @@ class Backend:
             except edelkrone.ConnectionError as e:
                 hints = {
                     "layout_refused": "Gimbal Module und Slider wollen keinen gemeinsamen Verbund bilden. "
-                                      "Beide aus- und wieder einschalten, edelkrone-App auf dem Handy schließen, "
-                                      "dann erneut verbinden.",
+                                      "Beide ausschalten, möglichst per 3,5-mm-Klinkenkabel verbinden, einschalten, "
+                                      "edelkrone-App auf dem Handy schließen, dann erneut verbinden.",
                     "not_found": "Gerät nicht gefunden. Ist es eingeschaltet, in Reichweite und nicht mit "
                                  "der edelkrone-App auf dem Handy verbunden?",
                     "timed_out": "Gerät gefunden, nimmt aber keine Verbindung an. edelkrone-App auf dem "
