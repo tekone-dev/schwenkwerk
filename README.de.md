@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="schwenkwerk"></p>
 
-<p align="center"><a href="README.md">English</a> | <b>Deutsch</b></p>
+<p align="center"><a href="README.md">English</a> | <b>Deutsch</b> · <a href="https://tekone-dev.github.io/schwenkwerk/?lang=de">Website</a></p>
 
 # schwenkwerk
 
