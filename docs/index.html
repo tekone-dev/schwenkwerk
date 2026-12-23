@@ -64,6 +64,8 @@ h3{font-size:18px}
 .hero .shot{margin:0 auto;max-width:min(960px,100%)}
 
 .video{aspect-ratio:9/16;max-width:360px;margin:28px auto 0;border:2px dashed var(--line);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:24px;background:var(--bg2)}
+.video-embed{max-width:400px;margin:28px auto 0;display:flex;justify-content:center}
+.video-embed .instagram-media{margin:0 auto!important;min-width:0!important;width:100%}
 .video .play{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:26px;color:var(--accent2)}
 
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:32px}
@@ -158,12 +160,14 @@ footer a{color:var(--muted)}
       <span lang="de">Echte Fahrt mit echter Hardware: Gimbal Module, DJI RS und SliderPLUS v6, ausgelöst vom Stream Deck.</span>
       <span lang="en">A real move on real hardware: Gimbal Module, DJI RS and SliderPLUS v6, triggered from a Stream Deck.</span>
     </p>
-    <!-- TODO: Platzhalter durch Link/Einbettung des öffentlichen Instagram-Posts ersetzen -->
-    <div class="video" id="demo-video">
-      <div class="play" aria-hidden="true">▶</div>
-      <strong><span lang="de">Demo-Video folgt</span><span lang="en">Demo video coming soon</span></strong>
-      <span lang="de">auf Instagram</span><span lang="en">on Instagram</span>
+    <div class="video-embed" id="demo-video">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhTtxH2BpzO/" data-instgrm-version="14">
+        <a class="btn primary" href="https://www.instagram.com/reel/DhTtxH2BpzO/" target="_blank" rel="noopener">
+          <span lang="de">Demo-Video auf Instagram ansehen</span><span lang="en">Watch the demo video on Instagram</span>
+        </a>
+      </blockquote>
     </div>
+    <script async src="https://www.instagram.com/embed.js"></script>
   </div>
 </section>
 
